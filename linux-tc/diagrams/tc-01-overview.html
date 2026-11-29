@@ -6168,6 +6168,9 @@ html, body, .container { height: 100% !important; }
 .diagram-container svg .ambient-edge-flow { stroke: var(--a2) !important; }
 .diagram-container svg .ambient-flow-ripple { stroke: var(--a3) !important; fill: none !important; }
 rect.c-region { fill: transparent !important; stroke: var(--a3) !important; stroke-dasharray: 8 6 !important; rx: 18px; ry: 18px; }
+/* 영역 라벨(userspace / kernelspace 등) : 크게, 진한 움버 */
+.diagram-container svg [data-graph-role="structural-frame-label-mask"] { fill: #FFFFFF !important; stroke: none !important; }
+.diagram-container svg text[data-boundary-label] { font-size: 17px !important; font-weight: 800 !important; fill: #614419 !important; letter-spacing: 0.5px; }
 </style>
 </head>
 <body>
@@ -6296,7 +6299,7 @@ rect.c-region { fill: transparent !important; stroke: var(--a3) !important; stro
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / 도판 04">
-      <svg viewBox="0 0 670 550" role="img" lang="ko" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+      <svg viewBox="0 0 700 570" role="img" lang="ko" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
         <title id="archify-diagram-title">tc 가 끼어드는 자리 - egress 경로</title>
         <desc id="archify-diagram-description">Archify로 생성한 아키텍처 다이어그램입니다.</desc>
         <!-- Definitions -->
@@ -6343,20 +6346,22 @@ rect.c-region { fill: transparent !important; stroke: var(--a3) !important; stro
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Boundaries (behind everything) -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="userspace" x="10" y="10" width="650" height="150" rx="12" class="c-region" stroke-width="1"/>
 
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="kernelspace" x="10" y="181" width="650" height="321" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 270 90 L 400 90" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="app" data-edge-to="stack" data-edge-label="send()" data-edge-key="0" data-edge-id="app-stack" data-composition-points="270,90;400,90" data-composition-crossover="halo" data-composition-independent="true" d="M 270 90 L 400 90" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 155 140 L 155 211" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="app" data-edge-to="stack" data-edge-label="send()" data-edge-key="0" data-edge-id="app-stack" data-composition-points="155,140;155,211" data-composition-crossover="halo" data-composition-independent="true" d="M 155 140 L 155 211" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 515 140 L 515 211" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="stack" data-edge-to="qdisc" data-edge-label="enqueue" data-edge-key="1" data-edge-id="stack-qdisc" data-composition-points="515,140;515,211" data-composition-crossover="halo" data-composition-independent="true" d="M 515 140 L 515 211" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 515 140 L 515 211" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="tc" data-edge-to="qdisc" data-edge-label="netlink" data-edge-key="1" data-edge-id="tc-qdisc" data-composition-points="515,140;515,211" data-composition-crossover="halo" data-composition-independent="true" d="M 515 140 L 515 211" class="a-dashed" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 270 261 L 400 261" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="tc" data-edge-to="qdisc" data-edge-label="규칙 설정" data-edge-key="2" data-edge-id="tc-qdisc" data-composition-points="270,261;400,261" data-composition-crossover="halo" data-composition-independent="true" d="M 270 261 L 400 261" class="a-dashed" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 270 261 L 400 261" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="stack" data-edge-to="qdisc" data-edge-label="enqueue" data-edge-key="2" data-edge-id="stack-qdisc" data-composition-points="270,261;400,261" data-composition-crossover="halo" data-composition-independent="true" d="M 270 261 L 400 261" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
           <path data-graph-role="automatic-crossover-underlay" d="M 515 311 L 515 382" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -6368,8 +6373,8 @@ rect.c-region { fill: transparent !important; stroke: var(--a3) !important; stro
         </g>
 
         <!-- Components -->
-        <g id="node-app" data-node-id="app" data-node-label="애플리케이션" tabindex="0" role="button" aria-label="애플리케이션 포커스, TCP · UDP 소켓, 아키텍처 구성요소" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="TCP · UDP 소켓" data-node-tag="1" data-node-context="아키텍처 구성요소">
-          <title>애플리케이션 · TCP · UDP 소켓 · 아키텍처 구성요소 · 1</title>
+        <g id="node-app" data-node-id="app" data-node-label="애플리케이션" tabindex="0" role="button" aria-label="애플리케이션 포커스, TCP · UDP 소켓, userspace" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="TCP · UDP 소켓" data-node-tag="1" data-node-context="userspace">
+          <title>애플리케이션 · TCP · UDP 소켓 · userspace · 1</title>
           <rect x="40" y="40" width="230" height="100" rx="8" class="c-mask"/>
           <rect x="40" y="40" width="230" height="100" rx="8" class="c-frontend" data-animate="node" style="--step:0" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(46 46) scale(0.6875)">
@@ -6383,20 +6388,32 @@ rect.c-region { fill: transparent !important; stroke: var(--a3) !important; stro
         <text data-detail="fine" x="155" y="132" class="t-frontend" font-size="7" text-anchor="middle">1</text>
         </g>
 
-        <g id="node-stack" data-node-id="stack" data-node-label="커널 스택" tabindex="0" role="button" aria-label="커널 스택 포커스, 라우팅 · netfilter, 아키텍처 구성요소" aria-pressed="false" data-node-kind="backend" data-node-sublabel="라우팅 · netfilter" data-node-tag="2" data-node-context="아키텍처 구성요소">
-          <title>커널 스택 · 라우팅 · netfilter · 아키텍처 구성요소 · 2</title>
+        <g id="node-tc" data-node-id="tc" data-node-label="tc 명령" tabindex="0" role="button" aria-label="tc 명령 포커스, iproute2, userspace" aria-pressed="false" data-node-kind="security" data-node-sublabel="iproute2" data-node-context="userspace">
+          <title>tc 명령 · iproute2 · userspace</title>
           <rect x="400" y="40" width="230" height="100" rx="8" class="c-mask"/>
-          <rect x="400" y="40" width="230" height="100" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(406 46) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          <rect x="400" y="40" width="230" height="100" rx="8" class="c-security" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(406 46) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="515" y="88" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">커널 스택</text>
-        <text data-detail="context" x="515" y="104" class="t-muted" font-size="10.5" text-anchor="middle">라우팅 · netfilter</text>
-        <text data-detail="fine" x="515" y="132" class="t-backend" font-size="7" text-anchor="middle">2</text>
+          <text data-node-label="" data-detail-anchor="" x="515" y="88" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">tc 명령</text>
+        <text data-detail="context" x="515" y="104" class="t-muted" font-size="10.5" text-anchor="middle">iproute2</text>
         </g>
 
-        <g id="node-qdisc" data-node-id="qdisc" data-node-label="qdisc (root)" tabindex="0" role="button" aria-label="qdisc (root) 포커스, netem · tbf · fq_codel, 아키텍처 구성요소" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="netem · tbf · fq_codel" data-node-tag="3" data-node-context="아키텍처 구성요소">
-          <title>qdisc (root) · netem · tbf · fq_codel · 아키텍처 구성요소 · 3</title>
+        <g id="node-stack" data-node-id="stack" data-node-label="커널 스택" tabindex="0" role="button" aria-label="커널 스택 포커스, 라우팅 · netfilter, kernelspace" aria-pressed="false" data-node-kind="backend" data-node-sublabel="라우팅 · netfilter" data-node-tag="2" data-node-context="kernelspace">
+          <title>커널 스택 · 라우팅 · netfilter · kernelspace · 2</title>
+          <rect x="40" y="211" width="230" height="100" rx="8" class="c-mask"/>
+          <rect x="40" y="211" width="230" height="100" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(46 217) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="155" y="259" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">커널 스택</text>
+        <text data-detail="context" x="155" y="275" class="t-muted" font-size="10.5" text-anchor="middle">라우팅 · netfilter</text>
+        <text data-detail="fine" x="155" y="303" class="t-backend" font-size="7" text-anchor="middle">2</text>
+        </g>
+
+        <g id="node-qdisc" data-node-id="qdisc" data-node-label="qdisc (root)" tabindex="0" role="button" aria-label="qdisc (root) 포커스, netem · tbf · fq_codel, kernelspace" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="netem · tbf · fq_codel" data-node-tag="3" data-node-context="kernelspace">
+          <title>qdisc (root) · netem · tbf · fq_codel · kernelspace · 3</title>
           <rect x="400" y="211" width="230" height="100" rx="8" class="c-mask"/>
           <rect x="400" y="211" width="230" height="100" rx="8" class="c-messagebus" data-animate="node" style="--step:2" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(406 217) scale(0.6875)">
@@ -6410,32 +6427,8 @@ rect.c-region { fill: transparent !important; stroke: var(--a3) !important; stro
         <text data-detail="fine" x="515" y="303" class="t-messagebus" font-size="7" text-anchor="middle">3</text>
         </g>
 
-        <g id="node-tc" data-node-id="tc" data-node-label="tc 명령" tabindex="0" role="button" aria-label="tc 명령 포커스, add · change · del, 아키텍처 구성요소" aria-pressed="false" data-node-kind="security" data-node-sublabel="add · change · del" data-node-context="아키텍처 구성요소">
-          <title>tc 명령 · add · change · del · 아키텍처 구성요소</title>
-          <rect x="40" y="211" width="230" height="100" rx="8" class="c-mask"/>
-          <rect x="40" y="211" width="230" height="100" rx="8" class="c-security" data-animate="node" style="--step:2" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(46 217) scale(0.6875)">
-            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
-            <path d="m5.8 8 1.5 1.5 3-3"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="155" y="259" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">tc 명령</text>
-        <text data-detail="context" x="155" y="275" class="t-muted" font-size="10.5" text-anchor="middle">add · change · del</text>
-        </g>
-
-        <g id="node-drv" data-node-id="drv" data-node-label="드라이버 TX 큐" tabindex="0" role="button" aria-label="드라이버 TX 큐 포커스, TX ring, 아키텍처 구성요소" aria-pressed="false" data-node-kind="backend" data-node-sublabel="TX ring" data-node-tag="4" data-node-context="아키텍처 구성요소">
-          <title>드라이버 TX 큐 · TX ring · 아키텍처 구성요소 · 4</title>
-          <rect x="400" y="382" width="230" height="100" rx="8" class="c-mask"/>
-          <rect x="400" y="382" width="230" height="100" rx="8" class="c-backend" data-animate="node" style="--step:4" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(406 388) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="515" y="430" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">드라이버 TX 큐</text>
-        <text data-detail="context" x="515" y="446" class="t-muted" font-size="10.5" text-anchor="middle">TX ring</text>
-        <text data-detail="fine" x="515" y="474" class="t-backend" font-size="7" text-anchor="middle">4</text>
-        </g>
-
-        <g id="node-nic" data-node-id="nic" data-node-label="NIC eth0" tabindex="0" role="button" aria-label="NIC eth0 포커스, 와이어로 송신, 아키텍처 구성요소" aria-pressed="false" data-node-kind="external" data-node-sublabel="와이어로 송신" data-node-tag="5" data-node-context="아키텍처 구성요소">
-          <title>NIC eth0 · 와이어로 송신 · 아키텍처 구성요소 · 5</title>
+        <g id="node-nic" data-node-id="nic" data-node-label="NIC eth0" tabindex="0" role="button" aria-label="NIC eth0 포커스, 와이어로 송신, kernelspace" aria-pressed="false" data-node-kind="external" data-node-sublabel="와이어로 송신" data-node-tag="5" data-node-context="kernelspace">
+          <title>NIC eth0 · 와이어로 송신 · kernelspace · 5</title>
           <rect x="40" y="382" width="230" height="100" rx="8" class="c-mask"/>
           <rect x="40" y="382" width="230" height="100" rx="8" class="c-external" data-animate="node" style="--step:5" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(46 388) scale(0.6875)">
@@ -6447,18 +6440,30 @@ rect.c-region { fill: transparent !important; stroke: var(--a3) !important; stro
         <text data-detail="fine" x="155" y="474" class="t-external" font-size="7" text-anchor="middle">5</text>
         </g>
 
+        <g id="node-drv" data-node-id="drv" data-node-label="드라이버 TX 큐" tabindex="0" role="button" aria-label="드라이버 TX 큐 포커스, TX ring, kernelspace" aria-pressed="false" data-node-kind="backend" data-node-sublabel="TX ring" data-node-tag="4" data-node-context="kernelspace">
+          <title>드라이버 TX 큐 · TX ring · kernelspace · 4</title>
+          <rect x="400" y="382" width="230" height="100" rx="8" class="c-mask"/>
+          <rect x="400" y="382" width="230" height="100" rx="8" class="c-backend" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(406 388) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="515" y="430" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">드라이버 TX 큐</text>
+        <text data-detail="context" x="515" y="446" class="t-muted" font-size="10.5" text-anchor="middle">TX ring</text>
+        <text data-detail="fine" x="515" y="474" class="t-backend" font-size="7" text-anchor="middle">4</text>
+        </g>
+
         <!-- Connection labels -->
         <g data-detail="context" data-edge-from="app" data-edge-to="stack" data-edge-label="send()" data-edge-key="0" data-edge-id="app-stack">
-          <rect x="315.6" y="70" width="38.8" height="14" rx="3" class="c-mask"/>
-          <text x="335" y="80" class="t-edge-default" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">send()</text>
+          <rect x="110.19999999999999" y="168.5" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="129.6" y="178.5" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="34.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle">send()</text>
         </g>
-        <g data-detail="context" data-edge-from="stack" data-edge-to="qdisc" data-edge-label="enqueue" data-edge-key="1" data-edge-id="stack-qdisc">
+        <g data-detail="context" data-edge-from="tc" data-edge-to="qdisc" data-edge-label="netlink" data-edge-key="1" data-edge-id="tc-qdisc">
           <rect x="465.4" y="168.5" width="43.6" height="14" rx="3" class="c-mask"/>
-          <text x="487.2" y="178.5" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="39.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">enqueue</text>
+          <text x="487.2" y="178.5" class="t-edge-dashed" font-size="10" font-weight="500" textLength="39.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">netlink</text>
         </g>
-        <g data-detail="context" data-edge-from="tc" data-edge-to="qdisc" data-edge-label="규칙 설정" data-edge-key="2" data-edge-id="tc-qdisc">
-          <rect x="308.4" y="241" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
-          <text x="335" y="251" class="t-edge-dashed" font-size="9.8" font-weight="500" text-anchor="middle">규칙 설정</text>
+        <g data-detail="context" data-edge-from="stack" data-edge-to="qdisc" data-edge-label="enqueue" data-edge-key="2" data-edge-id="stack-qdisc">
+          <rect x="313.2" y="241" width="43.6" height="14" rx="3" class="c-mask"/>
+          <text x="335" y="251" class="t-edge-emphasis" font-size="10" font-weight="500" textLength="39.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">enqueue</text>
         </g>
         <g data-detail="context" data-edge-from="qdisc" data-edge-to="drv" data-edge-label="dequeue" data-edge-key="3" data-edge-id="qdisc-drv">
           <rect x="465.4" y="339.5" width="43.6" height="14" rx="3" class="c-mask"/>
@@ -6470,7 +6475,15 @@ rect.c-region { fill: transparent !important; stroke: var(--a3) !important; stro
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="userspace">
+          <rect data-graph-role="structural-frame-label-mask" x="14" y="20" width="58.6" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="18" y="33" class="t-cloud" font-size="9" font-weight="600">userspace</text>
+        </g>
 
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="kernelspace">
+          <rect data-graph-role="structural-frame-label-mask" x="14" y="191" width="69.4" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="18" y="204" class="t-cloud" font-size="9" font-weight="600">kernelspace</text>
+        </g>
 
         <!-- Legend -->
 

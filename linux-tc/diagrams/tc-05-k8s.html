@@ -6168,6 +6168,9 @@ html, body, .container { height: 100% !important; }
 .diagram-container svg .ambient-edge-flow { stroke: var(--a2) !important; }
 .diagram-container svg .ambient-flow-ripple { stroke: var(--a3) !important; fill: none !important; }
 rect.c-region { fill: transparent !important; stroke: var(--a3) !important; stroke-dasharray: 8 6 !important; rx: 18px; ry: 18px; }
+/* 영역 라벨(userspace / kernelspace 등) : 크게, 진한 움버 */
+.diagram-container svg [data-graph-role="structural-frame-label-mask"] { fill: #FFFFFF !important; stroke: none !important; }
+.diagram-container svg text[data-boundary-label] { font-size: 17px !important; font-weight: 800 !important; fill: #614419 !important; letter-spacing: 0.5px; }
 </style>
 </head>
 <body>
@@ -6296,7 +6299,7 @@ rect.c-region { fill: transparent !important; stroke: var(--a3) !important; stro
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / 도판 04">
-      <svg viewBox="0 0 670 550" role="img" lang="ko" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+      <svg viewBox="0 0 1000 788" role="img" lang="ko" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
         <title id="archify-diagram-title">K8s · Cilium 노드에서의 tc</title>
         <desc id="archify-diagram-description">Archify로 생성한 아키텍처 다이어그램입니다.</desc>
         <!-- Definitions -->
@@ -6343,33 +6346,43 @@ rect.c-region { fill: transparent !important; stroke: var(--a3) !important; stro
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Boundaries (behind everything) -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="userspace" x="10" y="10" width="950" height="150" rx="12" class="c-region" stroke-width="1"/>
 
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="kernelspace" x="10" y="290" width="950" height="430" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 270 90 L 400 90" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="annot" data-edge-to="agent" data-edge-label="watch" data-edge-key="0" data-edge-id="annot-agent" data-composition-points="270,90;400,90" data-composition-crossover="halo" data-composition-independent="true" d="M 270 90 L 400 90" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 270 81.95 L 370 81.95" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="annot" data-edge-to="agent" data-edge-label="watch" data-edge-key="0" data-edge-id="annot-agent" data-composition-points="270,81.95;370,81.95" data-composition-crossover="halo" data-composition-independent="true" d="M 270 81.95 L 370 81.95" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 515 140 L 515 211" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="agent" data-edge-to="edt" data-edge-label="한도 기록" data-edge-key="1" data-edge-id="agent-edt" data-composition-points="515,140;515,211" data-composition-crossover="halo" data-composition-independent="true" d="M 515 140 L 515 211" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 370 97 L 302 97 Q 294 97 294 105 L 294 355 Q 294 363 286 363 L 270 363" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="agent" data-edge-to="map" data-edge-label="한도 기록" data-edge-key="1" data-edge-id="agent-map" data-composition-points="370,97;294,97;294,363;270,363" data-composition-crossover="halo" data-composition-independent="true" d="M 370 97 L 302 97 Q 294 97 294 105 L 294 355 Q 294 363 286 363 L 270 363" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 400 261 L 270 261" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="edt" data-edge-to="fq" data-edge-label="시각 순 송신" data-edge-key="2" data-edge-id="edt-fq" data-composition-points="400,261;270,261" data-composition-crossover="halo" data-composition-independent="true" d="M 400 261 L 270 261" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 270 379.1 L 370 379.1" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="map" data-edge-to="edt" data-edge-label="조회" data-edge-key="2" data-edge-id="map-edt" data-composition-points="270,379.1;370,379.1" data-composition-crossover="halo" data-composition-independent="true" d="M 270 379.1 L 370 379.1" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 155 382 L 155 311" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="netem" data-edge-to="fq" data-edge-label="root 교체 금지" data-edge-key="3" data-edge-id="netem-fq" data-composition-points="155,382;155,311" data-composition-crossover="halo" data-composition-independent="true" d="M 155 382 L 155 311" class="a-dashed" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 485 420 L 485 600" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="edt" data-edge-to="fq" data-edge-label="시각 순 송신" data-edge-key="3" data-edge-id="edt-fq" data-composition-points="485,420;485,600" data-composition-crossover="halo" data-composition-independent="true" d="M 485 420 L 485 600" class="a-emphasis" data-animate="edge" style="--step:3" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 400 432 L 270 432" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ifb" data-edge-to="netem" data-edge-label="필요 시" data-edge-key="4" data-edge-id="ifb-netem" data-composition-points="400,432;270,432" data-composition-crossover="halo" data-composition-independent="true" d="M 400 432 L 270 432" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 815 140 L 815 320" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ops" data-edge-to="netem" data-edge-label="netlink" data-edge-key="4" data-edge-id="ops-netem" data-composition-points="815,140;815,320" data-composition-crossover="halo" data-composition-independent="true" d="M 815 140 L 815 320" class="a-dashed" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:5">
+          <path data-graph-role="automatic-crossover-underlay" d="M 716 420 L 716 608 Q 716 616 708 616 L 600 616" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="netem" data-edge-to="fq" data-edge-label="veth → 노드" data-edge-key="5" data-edge-id="netem-fq" data-composition-points="716,420;716,616;600,616" data-composition-crossover="halo" data-composition-independent="true" d="M 716 420 L 716 608 Q 716 616 708 616 L 600 616" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:6">
+          <path data-graph-role="automatic-crossover-underlay" d="M 270 650 L 370 650" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ban" data-edge-to="fq" data-edge-label="금지" data-edge-key="6" data-edge-id="ban-fq" data-composition-points="270,650;370,650" data-composition-crossover="halo" data-composition-independent="true" d="M 270 650 L 370 650" class="a-dashed" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-annot" data-node-id="annot" data-node-label="Pod 어노테이션" tabindex="0" role="button" aria-label="Pod 어노테이션 포커스, egress 대역 100M, 아키텍처 구성요소" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="egress 대역 100M" data-node-tag="1" data-node-context="아키텍처 구성요소">
-          <title>Pod 어노테이션 · egress 대역 100M · 아키텍처 구성요소 · 1</title>
+        <g id="node-annot" data-node-id="annot" data-node-label="Pod 어노테이션" tabindex="0" role="button" aria-label="Pod 어노테이션 포커스, egress 대역 100M, userspace" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="egress 대역 100M" data-node-tag="1" data-node-context="userspace">
+          <title>Pod 어노테이션 · egress 대역 100M · userspace · 1</title>
           <rect x="40" y="40" width="230" height="100" rx="8" class="c-mask"/>
           <rect x="40" y="40" width="230" height="100" rx="8" class="c-frontend" data-animate="node" style="--step:0" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(46 46) scale(0.6875)">
@@ -6383,93 +6396,135 @@ rect.c-region { fill: transparent !important; stroke: var(--a3) !important; stro
         <text data-detail="fine" x="155" y="132" class="t-frontend" font-size="7" text-anchor="middle">1</text>
         </g>
 
-        <g id="node-agent" data-node-id="agent" data-node-label="cilium-agent" tabindex="0" role="button" aria-label="cilium-agent 포커스, BPF map 갱신, 아키텍처 구성요소" aria-pressed="false" data-node-kind="backend" data-node-sublabel="BPF map 갱신" data-node-tag="2" data-node-context="아키텍처 구성요소">
-          <title>cilium-agent · BPF map 갱신 · 아키텍처 구성요소 · 2</title>
-          <rect x="400" y="40" width="230" height="100" rx="8" class="c-mask"/>
-          <rect x="400" y="40" width="230" height="100" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(406 46) scale(0.6875)">
+        <g id="node-agent" data-node-id="agent" data-node-label="cilium-agent" tabindex="0" role="button" aria-label="cilium-agent 포커스, 어노테이션 watch, userspace" aria-pressed="false" data-node-kind="backend" data-node-sublabel="어노테이션 watch" data-node-tag="2" data-node-context="userspace">
+          <title>cilium-agent · 어노테이션 watch · userspace · 2</title>
+          <rect x="370" y="40" width="230" height="100" rx="8" class="c-mask"/>
+          <rect x="370" y="40" width="230" height="100" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(376 46) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="515" y="88" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">cilium-agent</text>
-        <text data-detail="context" x="515" y="104" class="t-muted" font-size="10.5" text-anchor="middle">BPF map 갱신</text>
-        <text data-detail="fine" x="515" y="132" class="t-backend" font-size="7" text-anchor="middle">2</text>
+          <text data-node-label="" data-detail-anchor="" x="485" y="88" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">cilium-agent</text>
+        <text data-detail="context" x="485" y="104" class="t-muted" font-size="10.5" text-anchor="middle">어노테이션 watch</text>
+        <text data-detail="fine" x="485" y="132" class="t-backend" font-size="7" text-anchor="middle">2</text>
         </g>
 
-        <g id="node-edt" data-node-id="edt" data-node-label="EDT 타임스탬프" tabindex="0" role="button" aria-label="EDT 타임스탬프 포커스, BPF · 송신 시각 지정, 아키텍처 구성요소" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="BPF · 송신 시각 지정" data-node-tag="3" data-node-context="아키텍처 구성요소">
-          <title>EDT 타임스탬프 · BPF · 송신 시각 지정 · 아키텍처 구성요소 · 3</title>
-          <rect x="400" y="211" width="230" height="100" rx="8" class="c-mask"/>
-          <rect x="400" y="211" width="230" height="100" rx="8" class="c-messagebus" data-animate="node" style="--step:2" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(406 217) scale(0.6875)">
+        <g id="node-ops" data-node-id="ops" data-node-label="운영자 nsenter" tabindex="0" role="button" aria-label="운영자 nsenter 포커스, tc · Pod netns, userspace" aria-pressed="false" data-node-kind="security" data-node-sublabel="tc · Pod netns" data-node-context="userspace">
+          <title>운영자 nsenter · tc · Pod netns · userspace</title>
+          <rect x="700" y="40" width="230" height="100" rx="8" class="c-mask"/>
+          <rect x="700" y="40" width="230" height="100" rx="8" class="c-security" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(706 46) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="815" y="88" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">운영자 nsenter</text>
+        <text data-detail="context" x="815" y="104" class="t-muted" font-size="10.5" text-anchor="middle">tc · Pod netns</text>
+        </g>
+
+        <g id="node-map" data-node-id="map" data-node-label="BPF map" tabindex="0" role="button" aria-label="BPF map 포커스, Pod 별 한도, kernelspace" aria-pressed="false" data-node-kind="database" data-node-sublabel="Pod 별 한도" data-node-tag="3" data-node-context="kernelspace">
+          <title>BPF map · Pod 별 한도 · kernelspace · 3</title>
+          <rect x="40" y="320" width="230" height="100" rx="8" class="c-mask"/>
+          <rect x="40" y="320" width="230" height="100" rx="8" class="c-database" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(46 326) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="155" y="368" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">BPF map</text>
+        <text data-detail="context" x="155" y="384" class="t-muted" font-size="10.5" text-anchor="middle">Pod 별 한도</text>
+        <text data-detail="fine" x="155" y="412" class="t-database" font-size="7" text-anchor="middle">3</text>
+        </g>
+
+        <g id="node-edt" data-node-id="edt" data-node-label="EDT BPF" tabindex="0" role="button" aria-label="EDT BPF 포커스, 송신 시각 지정, kernelspace" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="송신 시각 지정" data-node-tag="4" data-node-context="kernelspace">
+          <title>EDT BPF · 송신 시각 지정 · kernelspace · 4</title>
+          <rect x="370" y="320" width="230" height="100" rx="8" class="c-mask"/>
+          <rect x="370" y="320" width="230" height="100" rx="8" class="c-messagebus" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(376 326) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
             <circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
             <circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="515" y="259" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">EDT 타임스탬프</text>
-        <text data-detail="context" x="515" y="275" class="t-muted" font-size="10.5" text-anchor="middle">BPF · 송신 시각 지정</text>
-        <text data-detail="fine" x="515" y="303" class="t-messagebus" font-size="7" text-anchor="middle">3</text>
+          <text data-node-label="" data-detail-anchor="" x="485" y="368" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">EDT BPF</text>
+        <text data-detail="context" x="485" y="384" class="t-muted" font-size="10.5" text-anchor="middle">송신 시각 지정</text>
+        <text data-detail="fine" x="485" y="412" class="t-messagebus" font-size="7" text-anchor="middle">4</text>
         </g>
 
-        <g id="node-fq" data-node-id="fq" data-node-label="fq qdisc" tabindex="0" role="button" aria-label="fq qdisc 포커스, 노드 NIC · bond0, 아키텍처 구성요소" aria-pressed="false" data-node-kind="database" data-node-sublabel="노드 NIC · bond0" data-node-tag="4" data-node-context="아키텍처 구성요소">
-          <title>fq qdisc · 노드 NIC · bond0 · 아키텍처 구성요소 · 4</title>
-          <rect x="40" y="211" width="230" height="100" rx="8" class="c-mask"/>
-          <rect x="40" y="211" width="230" height="100" rx="8" class="c-database" data-animate="node" style="--step:3" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(46 217) scale(0.6875)">
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="155" y="259" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">fq qdisc</text>
-        <text data-detail="context" x="155" y="275" class="t-muted" font-size="10.5" text-anchor="middle">노드 NIC · bond0</text>
-        <text data-detail="fine" x="155" y="303" class="t-database" font-size="7" text-anchor="middle">4</text>
-        </g>
-
-        <g id="node-netem" data-node-id="netem" data-node-label="netem 실험" tabindex="0" role="button" aria-label="netem 실험 포커스, Pod netns 안에서만, 아키텍처 구성요소" aria-pressed="false" data-node-kind="security" data-node-sublabel="Pod netns 안에서만" data-node-context="아키텍처 구성요소">
-          <title>netem 실험 · Pod netns 안에서만 · 아키텍처 구성요소</title>
-          <rect x="40" y="382" width="230" height="100" rx="8" class="c-mask"/>
-          <rect x="40" y="382" width="230" height="100" rx="8" class="c-security" data-animate="node" style="--step:3" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(46 388) scale(0.6875)">
+        <g id="node-netem" data-node-id="netem" data-node-label="netem" tabindex="0" role="button" aria-label="netem 포커스, Pod eth0 (veth), kernelspace" aria-pressed="false" data-node-kind="security" data-node-sublabel="Pod eth0 (veth)" data-node-context="kernelspace">
+          <title>netem · Pod eth0 (veth) · kernelspace</title>
+          <rect x="700" y="320" width="230" height="100" rx="8" class="c-mask"/>
+          <rect x="700" y="320" width="230" height="100" rx="8" class="c-security" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(706 326) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="155" y="430" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">netem 실험</text>
-        <text data-detail="context" x="155" y="446" class="t-muted" font-size="10.5" text-anchor="middle">Pod netns 안에서만</text>
+          <text data-node-label="" data-detail-anchor="" x="815" y="368" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">netem</text>
+        <text data-detail="context" x="815" y="384" class="t-muted" font-size="10.5" text-anchor="middle">Pod eth0 (veth)</text>
         </g>
 
-        <g id="node-ifb" data-node-id="ifb" data-node-label="ingress 지연" tabindex="0" role="button" aria-label="ingress 지연 포커스, ifb 로 돌려서 egress 화, 아키텍처 구성요소" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="ifb 로 돌려서 egress 화" data-node-context="아키텍처 구성요소">
-          <title>ingress 지연 · ifb 로 돌려서 egress 화 · 아키텍처 구성요소</title>
-          <rect x="400" y="382" width="230" height="100" rx="8" class="c-mask"/>
-          <rect x="400" y="382" width="230" height="100" rx="8" class="c-cloud" data-animate="node" style="--step:4" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(406 388) scale(0.6875)">
-            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+        <g id="node-ban" data-node-id="ban" data-node-label="bond0 root 교체" tabindex="0" role="button" aria-label="bond0 root 교체 포커스, fq 소실 = 금지, kernelspace" aria-pressed="false" data-node-kind="external" data-node-sublabel="fq 소실 = 금지" data-node-context="kernelspace">
+          <title>bond0 root 교체 · fq 소실 = 금지 · kernelspace</title>
+          <rect x="40" y="600" width="230" height="100" rx="8" class="c-mask"/>
+          <rect x="40" y="600" width="230" height="100" rx="8" class="c-external" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(46 606) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="515" y="430" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">ingress 지연</text>
-        <text data-detail="context" x="515" y="446" class="t-muted" font-size="10.5" text-anchor="middle">ifb 로 돌려서 egress 화</text>
+          <text data-node-label="" data-detail-anchor="" x="155" y="648" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">bond0 root 교체</text>
+        <text data-detail="context" x="155" y="664" class="t-muted" font-size="10.5" text-anchor="middle">fq 소실 = 금지</text>
+        </g>
+
+        <g id="node-fq" data-node-id="fq" data-node-label="fq qdisc" tabindex="0" role="button" aria-label="fq qdisc 포커스, 노드 NIC · bond0, kernelspace" aria-pressed="false" data-node-kind="database" data-node-sublabel="노드 NIC · bond0" data-node-tag="5" data-node-context="kernelspace">
+          <title>fq qdisc · 노드 NIC · bond0 · kernelspace · 5</title>
+          <rect x="370" y="600" width="230" height="100" rx="8" class="c-mask"/>
+          <rect x="370" y="600" width="230" height="100" rx="8" class="c-database" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(376 606) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="485" y="648" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">fq qdisc</text>
+        <text data-detail="context" x="485" y="664" class="t-muted" font-size="10.5" text-anchor="middle">노드 NIC · bond0</text>
+        <text data-detail="fine" x="485" y="692" class="t-database" font-size="7" text-anchor="middle">5</text>
         </g>
 
         <!-- Connection labels -->
         <g data-detail="context" data-edge-from="annot" data-edge-to="agent" data-edge-label="watch" data-edge-key="0" data-edge-id="annot-agent">
-          <rect x="318" y="70" width="34" height="14" rx="3" class="c-mask"/>
-          <text x="335" y="80" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">watch</text>
+          <rect x="303" y="61.95" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="320" y="71.95" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">watch</text>
         </g>
-        <g data-detail="context" data-edge-from="agent" data-edge-to="edt" data-edge-label="한도 기록" data-edge-key="1" data-edge-id="agent-edt">
-          <rect x="455.79999999999995" y="168.5" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
-          <text x="482.4" y="178.5" class="t-edge-emphasis" font-size="9.8" font-weight="500" text-anchor="middle">한도 기록</text>
+        <g data-detail="context" data-edge-from="agent" data-edge-to="map" data-edge-label="한도 기록" data-edge-key="1" data-edge-id="agent-map">
+          <rect x="267.4" y="210" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="294" y="220" class="t-edge-emphasis" font-size="9.8" font-weight="500" text-anchor="middle">한도 기록</text>
         </g>
-        <g data-detail="context" data-edge-from="edt" data-edge-to="fq" data-edge-label="시각 순 송신" data-edge-key="2" data-edge-id="edt-fq">
-          <rect x="301.2" y="241" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="335" y="251" class="t-edge-emphasis" font-size="9.4" font-weight="500" text-anchor="middle">시각 순 송신</text>
+        <g data-detail="context" data-edge-from="map" data-edge-to="edt" data-edge-label="조회" data-edge-key="2" data-edge-id="map-edt">
+          <rect x="305" y="359.1" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="320" y="369.1" class="t-edge-emphasis" font-size="10" font-weight="500" text-anchor="middle">조회</text>
         </g>
-        <g data-detail="context" data-edge-from="netem" data-edge-to="fq" data-edge-label="root 교체 금지" data-edge-key="3" data-edge-id="netem-fq">
-          <rect x="116.4" y="362" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="155" y="372" class="t-edge-dashed" font-size="9.1" font-weight="500" text-anchor="middle">root 교체 금지</text>
+        <g data-detail="context" data-edge-from="edt" data-edge-to="fq" data-edge-label="시각 순 송신" data-edge-key="3" data-edge-id="edt-fq">
+          <rect x="411.4" y="503" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="445.2" y="513" class="t-edge-emphasis" font-size="9.4" font-weight="500" text-anchor="middle">시각 순 송신</text>
         </g>
-        <g data-detail="context" data-edge-from="ifb" data-edge-to="netem" data-edge-label="필요 시" data-edge-key="4" data-edge-id="ifb-netem">
-          <rect x="313.2" y="412" width="43.6" height="14" rx="3" class="c-mask"/>
-          <text x="335" y="422" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">필요 시</text>
+        <g data-detail="context" data-edge-from="ops" data-edge-to="netem" data-edge-label="netlink" data-edge-key="4" data-edge-id="ops-netem">
+          <rect x="765.4000000000001" y="223" width="43.6" height="14" rx="3" class="c-mask"/>
+          <text x="787.2" y="233" class="t-edge-dashed" font-size="10" font-weight="500" textLength="39.6" lengthAdjust="spacingAndGlyphs" text-anchor="middle">netlink</text>
+        </g>
+        <g data-detail="context" data-edge-from="netem" data-edge-to="fq" data-edge-label="veth → 노드" data-edge-key="5" data-edge-id="netem-fq">
+          <rect x="626.6" y="596" width="62.8" height="14" rx="3" class="c-mask"/>
+          <text x="658" y="606" class="t-edge-default" font-size="8.5" font-weight="500" text-anchor="middle">veth → 노드</text>
+        </g>
+        <g data-detail="context" data-edge-from="ban" data-edge-to="fq" data-edge-label="금지" data-edge-key="6" data-edge-id="ban-fq">
+          <rect x="305" y="630" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="320" y="640" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">금지</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="userspace">
+          <rect data-graph-role="structural-frame-label-mask" x="14" y="20" width="58.6" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="18" y="33" class="t-cloud" font-size="9" font-weight="600">userspace</text>
+        </g>
 
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="kernelspace">
+          <rect data-graph-role="structural-frame-label-mask" x="14" y="300" width="69.4" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="18" y="313" class="t-cloud" font-size="9" font-weight="600">kernelspace</text>
+        </g>
 
         <!-- Legend -->
 

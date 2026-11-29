@@ -95,6 +95,9 @@ html, body, .container { height: 100% !important; }
 .diagram-container svg .ambient-edge-flow { stroke: var(--a2) !important; }
 .diagram-container svg .ambient-flow-ripple { stroke: var(--a3) !important; fill: none !important; }
 rect.c-region { fill: transparent !important; stroke: var(--a3) !important; stroke-dasharray: 8 6 !important; rx: 18px; ry: 18px; }
+/* 영역 라벨(userspace / kernelspace 등) : 크게, 진한 움버 */
+.diagram-container svg [data-graph-role="structural-frame-label-mask"] { fill: #FFFFFF !important; stroke: none !important; }
+.diagram-container svg text[data-boundary-label] { font-size: 17px !important; font-weight: 800 !important; fill: #614419 !important; letter-spacing: 0.5px; }
 </style>
 """
 

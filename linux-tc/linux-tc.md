@@ -17,6 +17,8 @@ tc(traffic control) 는 커널 패킷 스케줄러를 설정하는 iproute2 도�
 
 <!-- diagram: tc-01-overview.html -->
 
+- 그림 위 = userspace (앱, tc 명령), 아래 = kernelspace (스택, qdisc, 드라이버)
+- tc 는 userspace 에서 netlink 로 커널의 qdisc 설정만 바꿈. 패킷 처리는 전부 kernelspace 에서 일어남
 - 앱이 보낸 패킷 → 커널 스택 → **qdisc** → 드라이버 TX 큐 → NIC 순서로 나감
 - tc 는 이 중 qdisc 자리만 바꿈. 앱 코드는 손대지 않음
 - 원문이 다루는 건 두 가지. netem(지연·유실·손상·중복 흉내) 과 tbf(대역 제한)
@@ -237,17 +239,37 @@ spec:
 
 ## 7. 용어 정리
 
-- **트래픽 제어(tc)** : 커널 패킷 스케줄러 설정 도구, iproute2 에 포함
-- **큐잉 규칙(qdisc)** : 인터페이스 큐에서 패킷 순서·속도를 정하는 규칙
+약자는 `약자(풀네임)` : 뜻 순서로 적음.
+
+- **tc(traffic control)** : 트래픽 제어. 커널 패킷 스케줄러 설정 도구, iproute2 에 포함
+- **qdisc(queueing discipline)** : 큐잉 규칙. 인터페이스 큐에서 패킷을 언제, 어떤 순서로 내보낼지 정함
 - **root** : 인터페이스 egress 최상단 qdisc 자리
-- **netem(network emulator)** : 지연·지터·유실·손상·중복 흉내 qdisc
-- **지터(jitter)** : 지연 값의 흔들림 폭
-- **tbf(token bucket filter)** : 토큰이 있을 때만 송신하는 대역 제한 qdisc
-- **burst** : 버킷 크기, 한 번에 몰아 보낼 수 있는 양
-- **fq_codel** : 플로우별 공정 큐 + 대기 지연 관리, 많은 배포판 기본값
-- **ifb(intermediate functional block)** : ingress 트래픽을 egress 처럼 다루게 해주는 가상 장치
-- **EDT(Earliest Departure Time)** : BPF 가 패킷에 송신 가능 시각을 찍고 fq 가 그 시각에 내보내는 방식
-- **overlimits** : 속도 제한에 걸린 횟수, `tc -s` 로 확인
+- **netem(network emulator)** : 네트워크 에뮬레이터. 지연·지터·유실·손상·중복을 흉내 내는 qdisc
+- **지터(jitter)** : 약자 아님. 패킷마다 지연이 들쑥날쑥한 폭 (100ms ± 10ms 의 10ms)
+- **tbf(token bucket filter)** : 토큰 버킷 필터. 토큰이 있을 때만 송신하는 대역 제한 qdisc
+- **burst** : 버킷 크기. 한 번에 몰아 보낼 수 있는 양
+- **htb(hierarchy token bucket)** : 계층형 토큰 버킷. 클래스 트리로 대역을 나눠 주는 qdisc
+- **fq(fair queue)** : 공정 큐. 플로우별로 큐를 나눠 번갈아 보내고, 패킷에 찍힌 송신 시각을 지킴
+- **fq_codel(fair queuing controlled delay)** : 공정 큐에 CoDel 을 더한 것. CoDel 은 큐 대기 시간이 길어지면 드롭해서 큐를 짧게 유지함. 많은 배포판 기본값
+- **pfifo_fast(packet FIFO, fast)** : 패킷 수 기준 선입선출(FIFO, First In First Out) 큐를 우선순위 3단으로 묶은 qdisc. 커널 기본값
+- **mq(multiqueue)** : 멀티큐. NIC 하드웨어 송신 큐마다 자식 qdisc 를 하나씩 붙이는 껍데기 qdisc
+- **ifb(intermediate functional block)** : 중간 기능 블록. ingress 패킷을 받아서 egress 처럼 qdisc 를 걸 수 있게 해주는 가상 장치
+- **EDT(Earliest Departure Time)** : 가장 이른 송신 시각. BPF 가 패킷에 "이 시각 전엔 보내지 말 것" 을 찍고 fq 가 지킴
+- **BPF / eBPF(extended Berkeley Packet Filter)** : 커널 안에서 안전하게 실행되는 작은 프로그램. Cilium 데이터패스의 기반
+- **BPF map** : BPF 프로그램과 userspace 가 같이 읽고 쓰는 커널 키-값 저장소. Cilium 은 Pod 별 대역 한도를 여기에 기록함
+- **BBR(Bottleneck Bandwidth and Round-trip propagation time)** : 병목 대역과 왕복 시간(RTT, Round-Trip Time)을 재서 보낼 양을 정하는 TCP 혼잡 제어
+- **NIC(Network Interface Card)** : 네트워크 카드
+- **TX(transmit)** : 송신. TX ring = 드라이버가 NIC 에 넘길 패킷을 담아두는 원형 버퍼
+- **netlink / rtnetlink(routing netlink)** : userspace 와 커널이 주고받는 소켓 통로. tc, ip 명령은 rtnetlink 로 커널에 설정을 보냄
+- **netns(network namespace)** : 네트워크 네임스페이스. Pod 마다 따로 갖는 인터페이스·라우팅·qdisc 묶음
+- **veth(virtual ethernet)** : 가상 이더넷 쌍. 한쪽 끝은 Pod netns, 반대쪽은 노드에 있는 랜선 같은 장치
+- **CNI(Container Network Interface)** : 컨테이너 네트워크 플러그인 규격
+- **QoS(Quality of Service)** : 서비스 품질. 트래픽 종류별 우선순위·대역 보장
+- **NET_ADMIN** : 리눅스 권한(capability) 중 하나. 인터페이스·qdisc 를 바꿀 수 있는 권한
+- **overlimits** : 속도 제한에 걸린 횟수. `tc -s` 로 확인
+- **userspace / kernelspace** : 앱과 명령이 도는 사용자 영역 / 패킷 처리가 실제로 일어나는 커널 영역
+
+> 주의 : 지터(jitter) 와 JIT(Just-In-Time) 는 다른 개념임. 지터 = 지연이 매번 흔들리는 정도(네트워크 품질 지표), JIT = 코드를 실행 직전에 기계어로 바꾸는 컴파일 방식. 커널에도 BPF JIT 가 있어서 헷갈리기 쉬움. BPF JIT 는 BPF 바이트코드를 CPU 명령으로 바꾸는 컴파일러라 지터와 무관함
 
 ---
 
