@@ -9,7 +9,11 @@
 
 ## 1. 개요
 
-tc(traffic control) 는 커널 패킷 스케줄러를 설정하는 iproute2 도구임. 인터페이스마다 큐잉 규칙(qdisc)을 붙여서 나가는 패킷의 순서·속도·운명을 바꿈.
+tc(traffic control) 는 커널 패킷 스케줄러를 설정하는 iproute2 도구임. 인터페이스마다 큐잉 규칙(qdisc)을 붙여서 나가는 패킷을 세 가지 면에서 조절함.
+
+- 언제 나갈지 : 지연을 넣음 (netem delay)
+- 얼마나 빨리 나갈지 : 초당 보낼 양을 제한함 (tbf rate)
+- 나갈지 말지 : 버리거나(loss) 비트를 깨뜨리거나(corrupt) 두 번 보냄(duplicate)
 
 <!-- diagram: tc-01-overview.html -->
 
@@ -251,7 +255,7 @@ spec:
 
 | 항목 | 핵심 |
 |---|---|
-| tc | qdisc 를 바꿔 egress 패킷의 순서·속도·운명을 조절 |
+| tc | qdisc 를 바꿔 나가는 패킷의 송신 시점(지연)·속도(대역)·전달 여부(유실·손상·중복)를 조절 |
 | netem | delay, 지터, loss, corrupt, duplicate 로 불량 회선 재현 |
 | tbf | rate 로 평균 속도, burst 로 몰아치기, latency 로 대기 한도 |
 | 순서 | show → add → 측정 → change → tc -s → del |
