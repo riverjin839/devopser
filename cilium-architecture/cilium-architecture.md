@@ -2,6 +2,7 @@
 
 > **목표** : Cilium 구성요소를 userspace(제어) 와 kernelspace(데이터패스) 로 나눠 보고, BPF 프로그램이 만들어져서 패킷에 닿기까지의 길을 한 번에 따라감
 
+- 그림 : AntV Infographic 0.2.20 (hierarchy-structure 템플릿, 위 userspace · 아래 kernelspace)
 - 출처 : Cilium 공식 문서 Component Overview, eBPF Datapath Introduction, eBPF Maps, System Requirements (v1.20.5 소스 트리), cilium 레포 `pkg/datapath/loader`
 - 기준 버전 : Cilium v1.20.5 (2026-11 기준 최신 태그). 우리 운영 클러스터는 1.18.4
 
@@ -11,7 +12,7 @@
 
 Cilium 은 eBPF(extended Berkeley Packet Filter) 로 K8s 네트워킹·보안·관측을 처리하는 CNI(Container Network Interface) 임. 구성은 두 층으로 나뉨.
 
-<!-- diagram: cil-01-overview.html -->
+<!-- diagram: cil-ig-01-overview.html -->
 
 - userspace = 판단하고 준비하는 쪽. cilium-agent, operator, CNI 플러그인, Hubble, K8s API
 - kernelspace = 실제로 패킷을 처리하는 쪽. BPF 프로그램, BPF map, netdevice
@@ -44,7 +45,7 @@ Cilium 은 eBPF(extended Berkeley Packet Filter) 로 K8s 네트워킹·보안·�
 
 첨부 그림의 윗줄(Source Code → LLVM/clang → Bytecode) 과 가운데(Verifier + JIT) 를 Cilium 기준으로 다시 그린 것임.
 
-<!-- diagram: cil-02-pipeline.html -->
+<!-- diagram: cil-ig-02-pipeline.html -->
 
 | 단계 | 영역 | 내용 |
 |---|---|---|
@@ -65,7 +66,7 @@ Cilium 은 eBPF(extended Berkeley Packet Filter) 로 K8s 네트워킹·보안·�
 
 첨부 그림의 아랫줄(netdevice → TC Ingress → Network Stack → TC Egress → netdevice) 에 해당함.
 
-<!-- diagram: cil-03-hooks.html -->
+<!-- diagram: cil-ig-03-hooks.html -->
 
 | hook | 위치 | Cilium 이 하는 일 |
 |---|---|---|
@@ -82,7 +83,7 @@ Cilium 은 eBPF(extended Berkeley Packet Filter) 로 K8s 네트워킹·보안·�
 
 ### 2-4. 노드 간 상태 전파
 
-<!-- diagram: cil-04-datastore.html -->
+<!-- diagram: cil-ig-04-datastore.html -->
 
 | 저장소 | 기본 여부 | 특징 |
 |---|---|---|
@@ -167,7 +168,7 @@ identityAllocationMode: crd     # 기본. kvstore 로 바꾸면 etcd 설정 필�
 
 ## 6. 실무에서 확인
 
-<!-- diagram: cil-05-myenv.html -->
+<!-- diagram: cil-ig-05-myenv.html -->
 
 ### 6-1. 300+ 노드에서 볼 숫자
 

@@ -1,0 +1,49 @@
+infographic hierarchy-structure
+data
+  title BPF 프로그램이 커널에 올라가는 길 (1 → 7)
+  items
+    - label userspace
+      children
+        - label 1 소스
+          children
+            - label bpf_lxc.c
+            - label bpf_host.c
+        - label 2 컴파일
+          children
+            - label clang · LLVM
+            - label ELF 바이트코드
+        - label 3 템플릿 캐시
+          children
+            - label 설정별 1회 컴파일
+            - label Pod 별 값 치환
+    - label kernelspace
+      children
+        - label 4 검증
+          children
+            - label Verifier
+        - label 5 변환
+          children
+            - label JIT → CPU 명령
+        - label 6 부착
+          children
+            - label tcx
+            - label tc
+            - label XDP
+        - label 7 실행
+          children
+            - label 패킷마다 실행
+            - label BPF map 읽기·쓰기
+design
+  structure
+    type hierarchy-structure
+    pillColumns 1
+    labelFontSize 22
+    groupTitleFontSize 19
+    pillFontSize 17
+    pillPaddingY 8
+    groupGap 14
+theme
+  palette #FFB343 #DB9A39 #B37E2E #614419
+  base
+    text
+      font-family Pretendard, Noto Sans KR, sans-serif
