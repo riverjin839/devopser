@@ -1,0 +1,40 @@
+infographic hierarchy-structure
+data
+  title 패킷이 지나는 BPF hook 지점 (수신 → 스택 → 송신)
+  items
+    - label userspace
+      children
+        - label 애플리케이션
+          children
+            - label Pod 앱 · TCP · UDP
+        - label L7 정책
+          children
+            - label Envoy 프록시
+    - label kernelspace
+      children
+        - label 1 수신
+          children
+            - label XDP prefilter
+            - label TC Ingress · 정책 · LB
+        - label 2 스택
+          children
+            - label 라우팅 · netfilter
+            - label socket hook 가속
+        - label 3 송신
+          children
+            - label TC Egress · NAT · EDT
+            - label netdevice
+design
+  structure
+    type hierarchy-structure
+    pillColumns 1
+    labelFontSize 22
+    groupTitleFontSize 19
+    pillFontSize 17
+    pillPaddingY 8
+    groupGap 14
+theme
+  palette #FFB343 #DB9A39 #B37E2E #614419
+  base
+    text
+      font-family Pretendard, Noto Sans KR, sans-serif

@@ -1,0 +1,52 @@
+infographic hierarchy-structure
+data
+  title Cilium 구성요소 - 위는 제어, 아래는 데이터패스
+  items
+    - label userspace
+      children
+        - label K8s 연동
+          children
+            - label K8s API
+            - label cilium-cni
+        - label 제어
+          children
+            - label cilium-agent
+            - label cilium-operator
+            - label cilium-dbg
+        - label 관측
+          children
+            - label Hubble Server
+            - label Hubble Relay
+            - label Hubble UI
+    - label kernelspace
+      children
+        - label BPF 프로그램
+          children
+            - label XDP
+            - label TC Ingress
+            - label TC Egress
+            - label socket hook
+        - label BPF map
+          children
+            - label CT
+            - label ipcache
+            - label Policy
+            - label LB
+        - label 장치
+          children
+            - label veth
+            - label bond0
+design
+  structure
+    type hierarchy-structure
+    pillColumns 1
+    labelFontSize 22
+    groupTitleFontSize 19
+    pillFontSize 17
+    pillPaddingY 8
+    groupGap 14
+theme
+  palette #FFB343 #DB9A39 #B37E2E #614419
+  base
+    text
+      font-family Pretendard, Noto Sans KR, sans-serif
