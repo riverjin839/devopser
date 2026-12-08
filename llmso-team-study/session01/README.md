@@ -2,6 +2,14 @@
 
 > 🎯 **목표** : 모델 서빙이 왜 시스템 엔지니어 영역인지 이해하고, LLM이 토큰 하나를 만드는 과정(트랜스포머)을 쉽게 따라가 본 뒤, 왜 "LLM 서빙 성능 = GPU 배치 + KV Cache 관리 문제"인지 설명할 수 있게 됨. 대표 엔진 vLLM이 빠른 이유까지 연결함.
 
+> 🔜 **이번엔 용어만 나오고, 자세히는 다음 회차에서 다루는 것**
+> - TTFT·ITL·SLO 같은 성능 지표, LiteLLM 게이트웨이 구조 → 2회
+> - 메모리 대역폭·NVLink/IB 병목과 Roofline, Continuous Batching·Chunked Prefill, `max-num-seqs`·`max-num-batched-tokens` → 3회
+> - GQA·MQA·MLA, FlashAttention, 양자화(FP8·NVFP4·GPTQ·AWQ) → 3회
+> - TP/PP/EP 병렬화, Prefix Caching·KV Offloading, vLLM 내부 구조와 SGLang·TensorRT-LLM 비교 → 4회
+> - 벤치마크(`vllm bench serve`)로 튜닝 효과 재기 → 5회
+> - K8s GPU 인식(Device Plugin), vLLM K8s 배포, Envoy AI Gateway, llm-d → 6회
+
 ## 진행 시간표 (90분)
 
 | 시간 | 구간 | 내용 | 페이지 섹션 |
