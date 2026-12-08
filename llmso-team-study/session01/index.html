@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1회. LLM은 어떻게 토큰을 뽑나 — 추론 원리와 vLLM 첫걸음</title><style>
+:root{--teal:#3F7A72;--mint:#B8CEC4;--coral:#E8826E;--navy:#2E4057;--ink:#2A1F1C;--beige:#F7F3EC;--line:#E6E1D8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+.cover{height:150px;background:linear-gradient(120deg,var(--navy),var(--teal) 55%,var(--mint))}
+.wrap{display:flex;gap:40px;max-width:1180px;margin:0 auto;padding:0 28px}
+nav{position:sticky;top:0;align-self:flex-start;width:250px;flex:none;max-height:100vh;overflow:auto;padding:28px 0;font-size:13px}
+nav a{display:block;color:#6b625c;text-decoration:none;padding:3px 8px;border-left:2px solid transparent}
+nav a.l3{padding-left:20px;font-size:12px}nav a:hover{color:var(--teal);border-left-color:var(--teal)}
+main{flex:1;min-width:0;max-width:860px;padding-bottom:120px}
+.icon{font-size:64px;margin-top:-42px;line-height:1}
+h1{font-size:34px;line-height:1.3;margin:12px 0 4px}
+.meta{color:#8a817a;font-size:13px;margin-bottom:24px}
+h2{font-size:25px;margin:2.2em 0 .5em;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:19px;margin:1.6em 0 .4em;color:var(--navy)}
+p{margin:.5em 0}b,strong{font-weight:700}
+a{color:var(--teal)}
+code{background:#F2EEE8;color:#C0543F;padding:.1em .35em;border-radius:4px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:#F7F6F3;border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto}
+pre code{background:none;color:#2A1F1C;padding:0}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px;display:block;overflow-x:auto}
+table:not(.dict){display:table}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--beige);font-weight:700}
+.callout{display:flex;gap:12px;border-radius:8px;padding:14px 16px;margin:14px 0}
+.ci{font-size:20px;line-height:1.5}.cb{flex:1;min-width:0}.cb p:first-child{margin-top:0}.cb p:last-child{margin-bottom:0}
+details.tg{margin:8px 0;border-radius:6px}
+details.tg summary{cursor:pointer;font-weight:700;font-size:17px;color:var(--navy);padding:6px 4px;list-style:none}
+details.tg summary::before{content:"▶";display:inline-block;font-size:11px;margin-right:8px;transition:transform .15s;color:var(--teal)}
+details.tg[open] summary::before{transform:rotate(90deg)}
+.tb{padding:2px 0 6px 22px}
+figure{margin:18px 0;text-align:center}figure img{max-width:100%;border-radius:6px;border:1px solid var(--line)}
+figure.diag img{border:none;max-width:640px;width:100%}
+figcaption{font-size:13px;color:#8a817a;margin-top:6px}
+.figph{border:1px dashed var(--mint);background:#F4F8F6;border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14px}
+.figph span{color:#8a817a;font-size:12.5px}
+.spoiler{color:#c9c3bc;background:#FAF8F5;border-radius:4px;padding:6px 10px;cursor:pointer;transition:color .15s}
+.spoiler:hover,.spoiler::selection,.spoiler *::selection{color:var(--ink)}
+ul.task-list,ul{padding-left:1.4em}li{margin:.15em 0}li.task-list-item{list-style:none;margin-left:-1.3em}
+blockquote{border-left:3px solid var(--mint);margin:10px 0;padding:2px 14px;color:#5a524c}
+hr{border:none;border-top:1px solid var(--line);margin:28px 0}
+@media(max-width:900px){nav{display:none}.wrap{padding:0 16px}}
+@media print{nav,.cover{display:none}details.tg{display:block}.spoiler{color:#fff}}
+</style></head>
+<body><div class="cover"></div><div class="wrap"><nav><a class="l2" href="#s1">진행 시간표 (90분)</a><a class="l2" href="#s2">사전 준비</a><a class="l2" href="#s3">오늘의 질문</a><a class="l2" href="#s4">1. 개념 정리</a><a class="l3" href="#s5">1-1. 모델 서빙 = 시스템 엔지니어 영역 (10분)</a><a class="l3" href="#s6">1-2. GPU 배치가 효율을 가른다 — B300 예시 (10분)</a><a class="l3" href="#s7">1-3. 단일 vs 멀티 모델 → AI Gateway → 모델 서빙 플랫폼 (10분)</a><a class="l3" href="#s8">1-4. 트랜스포머 아키텍처, 쉽게 이해하기 (25분)</a><a class="l3" href="#s9">1-5. Prefill vs Decode, 그리고 KV Cache (12분)</a><a class="l3" href="#s10">1-6. vLLM이 빠른 이유 (7분)</a><a class="l2" href="#s11">2. 실습 (데모 8분)</a><a class="l2" href="#s12">3. 실무에서 확인</a><a class="l3" href="#s13">B300 기준 KV Cache 튜닝 — 왜 필요하고 어떻게 하나</a><a class="l2" href="#s14">4. 실무 트러블슈팅</a><a class="l2" href="#s15">용어 미니 사전</a><a class="l2" href="#s16">한 장 요약</a><a class="l2" href="#s17">5. 개인 테스트</a><a class="l2" href="#s18">✅ 개념 이해 체크리스트</a><a class="l2" href="#s19">📝 확인 문제</a><a class="l2" href="#s20">🔑 정답 및 해설</a></nav><main>
+<div class="icon">1️⃣</div><h1>1회. LLM은 어떻게 토큰을 뽑나 — 추론 원리와 vLLM 첫걸음</h1>
+<div class="meta">LLM 서빙·최적화 팀 스터디 · 1회차 (CH1·CH2 + LLM 기초) · 90분</div>
+<div class="callout" style="background:#FBEDE6"><div class="ci">🎯</div><div class="cb"><p><strong>목표</strong> : 모델 서빙이 왜 시스템 엔지니어 영역인지 이해하고, LLM이 토큰 하나를 만드는 과정(트랜스포머)을 쉽게 따라가 본 뒤, 왜 &quot;LLM 서빙 성능 = GPU 배치 + KV Cache 관리 문제&quot;인지 설명할 수 있게 됨. 대표 엔진 vLLM이 빠른 이유까지 연결함.</p>
+</div></div>
+
+<div class="callout" style="background:#E7F0F3"><div class="ci">🔜</div><div class="cb"><p><strong>이번엔 용어만 나오고, 자세히는 다음 회차에서 다루는 것</strong></p>
+<ul>
+<li>TTFT·ITL·SLO 같은 성능 지표, LiteLLM 게이트웨이 구조 → 2회</li>
+<li>메모리 대역폭·NVLink/IB 병목과 Roofline, Continuous Batching·Chunked Prefill, <code>max-num-seqs</code>·<code>max-num-batched-tokens</code> → 3회</li>
+<li>GQA·MQA·MLA, FlashAttention, 양자화(FP8·NVFP4·GPTQ·AWQ) → 3회</li>
+<li>TP/PP/EP 병렬화, Prefix Caching·KV Offloading, vLLM 내부 구조와 SGLang·TensorRT-LLM 비교 → 4회</li>
+<li>벤치마크(<code>vllm bench serve</code>)로 튜닝 효과 재기 → 5회</li>
+<li>K8s GPU 인식(Device Plugin), vLLM K8s 배포, Envoy AI Gateway, llm-d → 6회</li>
+</ul>
+</div></div>
+<h2 id="s1">진행 시간표 (90분)</h2>
+<table>
+<thead>
+<tr>
+  <th>시간</th>
+  <th>구간</th>
+  <th>내용</th>
+  <th>페이지 섹션</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>0:00–0:05</td>
+  <td>오프닝</td>
+  <td>스터디 운영 방식, 6회 로드맵, 오늘 질문 4개</td>
+  <td>오늘의 질문</td>
+</tr>
+<tr>
+  <td>0:05–0:15</td>
+  <td>개념 ①</td>
+  <td>모델 서빙 = 시스템 엔지니어 영역, 왜 LLM·트랜스포머를 알아야 하나, 서빙 런타임 종류</td>
+  <td>1-1</td>
+</tr>
+<tr>
+  <td>0:15–0:25</td>
+  <td>개념 ②</td>
+  <td>GPU 배치가 효율을 가른다 — B300 노드 안 vs 노드 밖, 2대 스케줄링 전략</td>
+  <td>1-2</td>
+</tr>
+<tr>
+  <td>0:25–0:35</td>
+  <td>개념 ③</td>
+  <td>단일 vs 멀티 모델 서빙 → AI Gateway → 결국 모델 서빙 플랫폼</td>
+  <td>1-3</td>
+</tr>
+<tr>
+  <td>0:35–1:00</td>
+  <td>개념 ④</td>
+  <td>기초(가중치, CPU vs GPU, 토큰·임베딩·텐서·파라미터) → 트랜스포머 아키텍처, 쉽게 이해하기 (Transformer Explainer 라이브)</td>
+  <td>1-4</td>
+</tr>
+<tr>
+  <td>1:00–1:12</td>
+  <td>개념 ⑤</td>
+  <td>Prefill vs Decode, KV Cache</td>
+  <td>1-5</td>
+</tr>
+<tr>
+  <td>1:12–1:20</td>
+  <td>데모</td>
+  <td>Qwen2.5 config → KV Cache on/off → vLLM 첫 실행 (결과 리뷰)</td>
+  <td>2</td>
+</tr>
+<tr>
+  <td>1:20–1:27</td>
+  <td>개념 ⑥</td>
+  <td>vLLM이 빠른 이유 : PagedAttention, Batching, Streaming</td>
+  <td>1-6</td>
+</tr>
+<tr>
+  <td>1:27–1:30</td>
+  <td>정리</td>
+  <td>한 장 요약, 2회 사전 시청 안내</td>
+  <td>한 장 요약</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s2">사전 준비</h2>
+<ul>
+<li>영상 : <code>llmso-1w-1</code> (27분, OT·CH1), <code>llmso-1w-2</code> (23분, CH1), <code>llmso-1w-3</code> (53분, LLM기초), <code>llmso-1w-4</code> (61분, CH2)</li>
+<li>강의노트 : <code>CH1_ Introduction to Model Serving and Optimization.pdf</code>, <code>LLM기초.pdf</code> 앞 절반, <code>CH2_ Large Language Model Serving .pdf</code></li>
+<li>오디오(선택) : <code>notebook-summary-voice-kr.zip</code> 의 01, 02</li>
+<li>들고 올 것 : 지금 우리 쪽에서 LLM을 쓰거나 쓰려는 서비스 1개 떠올려 오기 (입력이 긴지, 출력이 긴지)</li>
+</ul>
+<h2 id="s3">오늘의 질문</h2>
+<p>세션 시작할 때 화면에 띄워두고, 끝날 때 다시 답해 봄.</p>
+<ol>
+<li>모델 서빙은 왜 ML 엔지니어가 아니라 시스템 엔지니어의 영역인가?</li>
+<li>B300 노드 안 GPU끼리는 빠른데 노드 간 네트워크가 느리다면, 모델을 어떻게 배치해야 하나?</li>
+<li>트랜스포머는 프롬프트를 받아 다음 토큰 하나를 만들기까지 어떤 단계를 거치나?</li>
+<li>Prefill과 Decode는 왜 병목이 다르고, 그게 vLLM 설계에 어떻게 반영됐나?</li>
+</ol>
+<h2 id="s4">1. 개념 정리</h2>
+<h3 id="s5">1-1. 모델 서빙 = 시스템 엔지니어 영역 (10분)</h3>
+<p><strong>모델 서빙</strong> = 학습 끝난 모델을 API로 열어서 실제 요청을 받고 결과를 돌려주는 운영 단계임. 학습은 정확도가 핵심이고, 서빙은 지연시간·처리량·안정성·비용·보안이 핵심이다. 즉 모델을 &quot;만드는&quot; 일이 아니라 &quot;굴리는&quot; 일이고, 그래서 시스템 엔지니어의 영역임.</p>
+<p>오늘 1회 전체를 관통하는 논리는 이 한 줄임.</p>
+
+<figure class="diag"><img src="images/llmso1-a-why-serving.png" alt="모델 서빙 = 시스템 엔지니어 영역"><figcaption>모델 서빙 = 시스템 엔지니어 영역 · <a href="../diagrams/llmso1-a-why-serving.html" target="_blank">동적 버전 열기</a></figcaption></figure>
+<p><strong>왜 GPU 운용이 핵심인가</strong> : GPU는 비싸고, LLM 요청 1건이 키워드 검색보다 최대 10배 비쌀 수 있다는 얘기가 나올 정도로 연산 비용이 큼. 같은 GPU라도 어떻게 배치하고 어떤 설정으로 돌리느냐에 따라 처리량이 몇 배씩 갈림. 책 저자들 실험에서 DeepSeek R1을 vLLM 설정 두 개(FP8 MLA 커널 + 배치 크기)만 바꿔 38 TPS → 600 TPS로 올림. 하드웨어 추가 없이 설정만으로 15배다.</p>
+<p><strong>모델은 파일이 아니라 실행 가능한 소프트웨어임</strong> : 식당으로 치면 레시피(아키텍처) + 재료(가중치) + 조리 순서(실행 코드)가 다 있어야 요리가 나옴.</p>
+<table>
+<thead>
+<tr>
+  <th>구성 요소</th>
+  <th>뭔가</th>
+  <th>예시 파일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>모델 데이터</td>
+  <td>학습으로 얻은 weight, bias, 설정값</td>
+  <td><code>model.safetensors</code>, <code>pytorch_model.bin</code></td>
+</tr>
+<tr>
+  <td>모델 아키텍처</td>
+  <td>레이어 구조와 연산 순서 (설계도)</td>
+  <td><code>config.json</code></td>
+</tr>
+<tr>
+  <td>실행 코드</td>
+  <td>구조 생성 → 가중치 로드 → 추론 모드 → 입력 → 출력</td>
+  <td><code>model.eval()</code> 후 <code>model(inputs)</code></td>
+</tr>
+</tbody>
+</table>
+<p>LLM이면 여기에 <code>tokenizer.json</code>, <code>generation_config.json</code>(temperature, top_p 기본값)이 붙음. <code>safetensors</code>는 pickle과 달리 임의 코드 실행 위험이 없고 로딩도 빨라서 지금 표준임.</p>
+
+<div class="figph">📘 <b>책 그림</b> — 모델구성요소 (책 Fig 1-1)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+<p><strong>서빙 런타임은 여러 개다</strong> : 같은 모델 파일을 어떤 엔진으로 돌리느냐가 성능을 가름.</p>
+<table>
+<thead>
+<tr>
+  <th>런타임</th>
+  <th>성격</th>
+  <th>언제 쓰나</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Hugging Face Transformers</td>
+  <td>연구·프로토타입용 라이브러리, <code>pipeline()</code> 몇 줄로 실행</td>
+  <td>모델 구조 확인, 실험</td>
+</tr>
+<tr>
+  <td>HF TGI</td>
+  <td>Hugging Face의 서빙 서버</td>
+  <td>HF 생태계 그대로 서빙</td>
+</tr>
+<tr>
+  <td><strong>vLLM</strong></td>
+  <td>PagedAttention, Continuous Batching, OpenAI 호환 API</td>
+  <td>범용 LLM 서빙 사실상 표준</td>
+</tr>
+<tr>
+  <td>SGLang</td>
+  <td>RadixAttention 기반 프리픽스 캐시 재사용</td>
+  <td>멀티턴·에이전트처럼 앞부분이 반복되는 워크로드</td>
+</tr>
+<tr>
+  <td>TensorRT-LLM</td>
+  <td>NVIDIA 컴파일 최적화 엔진</td>
+  <td>NVIDIA GPU에서 최대 성능, 빌드 과정 감수</td>
+</tr>
+<tr>
+  <td>llama.cpp / Ollama</td>
+  <td>GGUF, CPU·로컬 실행</td>
+  <td>노트북·엣지·소규모</td>
+</tr>
+</tbody>
+</table>
+<p>vLLM 팀 실험(2023, Llama-7B/13B)에서 vLLM은 HF Transformers 대비 최대 24배, TGI 대비 최대 3.5배 처리량을 냄. 그래서 이번 스터디는 vLLM을 기준 엔진으로 삼고, 다른 엔진은 4회에서 비교함.</p>
+
+<div class="figph">📘 <b>책 그림</b> — HF TGI vLLM 처리량비교 (책 Fig 1-3)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+
+<div class="callout" style="background:#FBF3DB"><div class="ci">🗣️</div><div class="cb"><p><strong>발표 포인트</strong> : &quot;서빙 = 모델 띄우기&quot;가 아니라 &quot;비싼 GPU를 얼마나 꽉 채워 쓰느냐&quot;라는 관점을 먼저 깔고 감. 그 효율을 결정하는 게 LLM 동작 방식이고, 그 중심이 트랜스포머라는 흐름으로 1-4까지 끌고 감.</p>
+</div></div>
+<h3 id="s6">1-2. GPU 배치가 효율을 가른다 — B300 예시 (10분)</h3>
+<p>같은 GPU 16장이라도 어디에 어떻게 올리느냐에 따라 성능이 갈림. 핵심은 <strong>노드 안 통신과 노드 밖 통신의 속도 차이</strong>임.</p>
+<table>
+<thead>
+<tr>
+  <th>구간</th>
+  <th>연결</th>
+  <th>대역폭 (GPU 1장 기준)</th>
+  <th>GB/s 환산</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>노드 안 GPU ↔ GPU</td>
+  <td>NVLink 5 + NVSwitch</td>
+  <td>1.8TB/s</td>
+  <td>1,800GB/s</td>
+</tr>
+<tr>
+  <td>노드 밖 (B300 기본 NIC)</td>
+  <td>ConnectX-8</td>
+  <td>800Gb/s</td>
+  <td>100GB/s</td>
+</tr>
+<tr>
+  <td>노드 밖 (100GbE로 연결 시)</td>
+  <td>Ethernet</td>
+  <td>100Gb/s</td>
+  <td>12.5GB/s</td>
+</tr>
+</tbody>
+</table>
+<p>단위부터 조심해야 함. 네트워크는 <strong>bit(Gb/s)</strong>, NVLink는 <strong>Byte(GB/s)</strong> 로 표기해서 800과 100을 그대로 비교하면 안 됨. 8로 나눠 맞추면 노드 안 대비 노드 밖이 800G NIC 기준 18배, 100G 기준 약 144배 느리다.</p>
+<p><strong>병목이 생기는 이유</strong> : 모델이 GPU 1장에 안 들어가면 TP(Tensor Parallelism)로 레이어를 쪼개 여러 GPU가 나눠 계산함. TP는 <strong>레이어마다</strong> GPU끼리 결과를 합치는(all-reduce) 통신이 일어남. 이 통신이 NVLink 안에서 끝나면 빠르지만, 노드를 넘어 100G 네트워크를 타면 GPU가 계산보다 기다리는 시간이 길어짐. 강의에서도 &quot;가능하면 여러 머신보다 한 머신 여러 GPU로 구성하라&quot;고 강조함.</p>
+
+<figure class="diag"><img src="images/llmso1-b-b300-placement.png" alt="B300 2대 TP 배치"><figcaption>B300 2대 TP 배치 · <a href="../diagrams/llmso1-b-b300-placement.html" target="_blank">동적 버전 열기</a></figcaption></figure>
+<p><strong>B300 2대일 때 스케줄링 전략</strong> : K8s 기본 스케줄러는 Pod를 골고루 흩뿌리는 쪽으로 점수를 줌. GPU 워크로드엔 이게 독이 될 수 있음.</p>
+<ul>
+<li><strong>TP는 노드 안에서 끝내기</strong> : <code>--tensor-parallel-size</code> 를 노드당 GPU 수(8) 이하로 잡고, Pod 하나가 <code>nvidia.com/gpu: 8</code> 을 통째로 요청하게 함. Pod는 노드를 넘지 못하니 TP 통신이 자연히 NVLink 안에 갇힘</li>
+<li><strong>GPU 조각화 막기 (Bin Packing)</strong> : 1~2장짜리 작은 Pod가 두 노드에 흩어지면 어느 노드에도 8장이 안 남아서 큰 모델 Pod가 Pending에 빠짐. 스케줄러 <code>NodeResourcesFit</code> 점수를 <code>MostAllocated</code> 로 바꿔 한 노드부터 채우게 함</li>
+<li><strong>노드 역할 나누기</strong> : 라벨·taint로 &quot;대형 모델 전용 노드&quot;와 &quot;소형 모델 노드&quot;를 분리하면 조각화가 줄어듦</li>
+<li><strong>노드를 넘어야 한다면</strong> : TP는 노드 안, 노드 간은 PP(Pipeline Parallelism, 레이어 묶음 단위로 나눠 통신량이 적음)로 감. 예 <code>--tensor-parallel-size 8 --pipeline-parallel-size 2</code>. 여러 Pod가 한꺼번에 떠야 하니 LeaderWorkerSet + gang scheduling(Kueue/Volcano)이 필요함 (4회·6회)</li>
+<li><strong>복제가 답일 때가 많음</strong> : 모델이 8장 안에 들어가면 노드마다 replica를 하나씩 두고 앞단에서 요청만 나누는 게 가장 단순하고 빠름</li>
+</ul>
+
+<div class="callout" style="background:#FBF3DB"><div class="ci">💬</div><div class="cb"><p><strong>우리 환경 토론</strong> : 우리 B300 노드 간 실제 링크는 몇 G인가(800G CX-8 그대로인가, 100GbE 구간이 끼는가)? 원격 Lake K8s Ethernet 노드와 연결될 때 그 구간을 TP 통신이 타면 안 된다. 2대로 시작한다면 &quot;노드당 replica 1개&quot;부터 가는 게 맞는지 같이 정해 봄.</p>
+</div></div>
+<h3 id="s7">1-3. 단일 vs 멀티 모델 → AI Gateway → 모델 서빙 플랫폼 (10분)</h3>
+<p><strong>서빙 방식 4가지</strong></p>
+<table>
+<thead>
+<tr>
+  <th>방식</th>
+  <th>핵심</th>
+  <th>잘 맞는 상황</th>
+  <th>대표 도구</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>On-device</td>
+  <td>단말에서 직접 실행</td>
+  <td>초저지연, 오프라인, 개인정보</td>
+  <td>LiteRT, ONNX Runtime, Core ML</td>
+</tr>
+<tr>
+  <td>Single-model</td>
+  <td>컨테이너 1개 = 모델 1개</td>
+  <td>고성능, 독립 확장, 장애 격리</td>
+  <td>vLLM, TorchServe, TensorRT-LLM</td>
+</tr>
+<tr>
+  <td>Multi-model</td>
+  <td>컨테이너 1개에 모델 여러 개, LRU로 로드/언로드</td>
+  <td>모델 수 많고 트래픽 낮거나 불규칙</td>
+  <td>Triton Inference Server</td>
+</tr>
+<tr>
+  <td>Serving platform</td>
+  <td>Gateway + 라우팅 + 그래프 실행 + 리소스 그룹</td>
+  <td>대규모 조직, 다단계 AI 워크플로</td>
+  <td>KServe, Ray Serve, llm-d</td>
+</tr>
+</tbody>
+</table>
+<p><strong>단일 모델 서비스</strong> : 기본 선택지. 리소스 경쟁이 없어 성능·지연이 가장 좋고, 모델별로 독립 확장·장애 격리가 됨. 대신 모델 수가 늘면 문제가 됨 — 고객 100명이 모델 10개씩이면 서비스 1,000개를 운영해야 하고, 안 쓰는 모델도 GPU를 잡고있다..</p>
+
+<div class="figph">📘 <b>책 그림</b> — 단일모델 서빙컨테이너 (책 Fig 1-6)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+<p><strong>멀티 모델 서비스</strong> : 컨테이너 하나에 여러 모델을 올리고 요청이 올 때만 로드, 메모리가 차면 덜 쓰는 모델을 내림. 비용은 크게 줄지만 두 가지 문제가 생김.</p>
+<ul>
+<li>라우팅 : 요청을 &quot;그 모델이 이미 올라가 있는 컨테이너&quot;로 보내야 함. 아니면 콜드 스타트·모델 스와핑으로 지연이 튐</li>
+<li>모델별 스케일링 : 인기 모델은 replica를 더 둬야 함</li>
+</ul>
+
+<div class="figph">📘 <b>책 그림</b> — 멀티모델 서빙컨테이너 (책 Fig 1-7)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+<p><strong>그래서 AI Gateway가 나옴</strong> : 라우터에 route map(모델 → 컨테이너)과 replica 수를 들고 요청을 보내는 계층임. LLM 시대에는 여기에 토큰 단위 과금·제한, 장애 시 다른 모델/공급자로 넘기기, 관측까지 얹힘.</p>
+
+<div class="figph">📘 <b>책 그림</b> — 라우팅맵 replica (책 Fig 1-9)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+<table>
+<thead>
+<tr>
+  <th>AI Gateway</th>
+  <th>성격</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>LiteLLM</td>
+  <td>Python 기반 프록시. 여러 LLM 공급자·자체 모델을 OpenAI 호환 API 하나로 묶고 키·예산·fallback·라우팅 관리</td>
+</tr>
+<tr>
+  <td>Envoy AI Gateway</td>
+  <td>Envoy/K8s Gateway API 기반. 토큰 기반 rate limit, 공급자·모델 failover, Endpoint Picker로 KV Cache 상태를 보고 Pod 선택 (6회)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>결국 모델 서빙 플랫폼이 필요하다</strong> : 단일 모델과 멀티 모델은 둘 중 하나를 고르는 게 아니라 섞어 쓰는 것임. 여기에 여러 모델을 순서대로 엮는 그래프 실행(예: 의도 분류 → 임베딩 → 검색 → LLM → 안전 필터), 팀·앱별 리소스 그룹(GPU 쿼터), 인증·관측·배포까지 붙으면 그게 모델 서빙 플랫폼이다.</p>
+
+<div class="figph">📘 <b>책 그림</b> — 모델서빙플랫폼 (책 Fig 1-10)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+
+<figure class="diag"><img src="images/llmso1-c-serving-platform.png" alt="단일 → 멀티 → AI Gateway → 플랫폼"><figcaption>단일 → 멀티 → AI Gateway → 플랫폼 · <a href="../diagrams/llmso1-c-serving-platform.html" target="_blank">동적 버전 열기</a></figcaption></figure>
+
+<div class="callout" style="background:#FBF3DB"><div class="ci">💬</div><div class="cb"><p><strong>우리 환경 토론</strong> : 우리 사용자 약 1,000명이 각자 모델을 띄우겠다고 하면 단일 모델 서비스만으론 GPU가 못 버팀. 네임스페이스별 리소스 그룹 + 공용 AI Gateway 구조가 우리 멀티테넌트 클러스터에 맞는지 가볍게 얘기해 봄.</p>
+</div></div>
+<h3 id="s8">1-4. 트랜스포머 아키텍처, 쉽게 이해하기 (25분)</h3>
+<h4>먼저 기초 세 가지 (10분)</h4>
+<p><strong>① 가중치(Weight) — 모델의 규칙이자 두뇌</strong></p>
+<p>강의노트의 예시 그대로 감. 목표는 &quot;키와 몸무게를 보고 어른인지 아이인지 맞히기&quot;임.</p>
+<ul>
+<li>키와 몸무게 <strong>각각에</strong> 가중치를 곱하고 더함(가중합). 합에 가중치 하나를 곱하는 게 아니라, 입력마다 자기 가중치가 따로 있음</li>
+<li>가중합이 역치(예: 0.5)를 넘으면 어른(1), 아니면 아이(0)</li>
+<li>처음엔 가중치가 랜덤이라(키 0.3, 몸무게 0.2) 키 0.7·몸무게 0.8인 어른이 0.21+0.16 = 0.37로 역치에 못 미쳐 아이로 틀리게 판단함</li>
+<li>오차가 없어질 때까지 가중치를 바꿔 가며 다시 계산 → 둘 다 0.5가 되면 0.35+0.40 = 0.75로 어른 정답, 나머지 아이 데이터도 전부 맞음</li>
+<li>이 &quot;최적의 가중치&quot;를 찾는 과정이 <strong>학습</strong>이고, 찾은 가중치로 새 데이터를 판단하는 게 <strong>추론(서빙)</strong> 임</li>
+</ul>
+
+<div class="figph">📘 <b>책 그림</b> — 가중치 첫시도 오답 (강의 슬라이드)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+
+<div class="figph">📘 <b>책 그림</b> — 가중치 0.5 정답 (강의 슬라이드)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+
+<figure class="diag"><img src="images/llmso1-d-weight.png" alt="가중치로 어른 / 아이 판단"><figcaption>가중치로 어른 / 아이 판단 · <a href="../diagrams/llmso1-d-weight.html" target="_blank">동적 버전 열기</a></figcaption></figure>
+<p>정리하면 <strong>가중치 = 입력마다 곱해지는 중요도 숫자이고, 정답에 가까운 출력을 내도록 학습으로 정해지는 값</strong>임. 학습할 땐 오차를 줄이는 방향으로 계속 바뀌는 변수지만, 서빙할 땐 고정된 상수다. 결국 가중치가 모델 동작을 결정함. 실제 신경망은 이 신경 하나를 층층이 쌓은 것이고(딥러닝), 오차가 나면 출력에 가까운 층부터 거꾸로 가중치를 고침(역전파). Qwen2.5-0.5B의 &quot;파라미터 4.94억 개&quot;가 바로 이 가중치(+편향) 개수이고, <code>model.safetensors</code> 파일 안에 든 것도 이 숫자들임.</p>
+
+<div class="figph">📘 <b>책 그림</b> — 딥러닝 층쌓기 (강의 슬라이드)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+<p><strong>② CPU vs GPU — GPU는 행렬 연산에 압도적으로 효율적임</strong></p>
+<table>
+<thead>
+<tr>
+  <th>구분</th>
+  <th>CPU</th>
+  <th>GPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>비유</td>
+  <td>교수님 1명</td>
+  <td>초등학생 수천 명</td>
+</tr>
+<tr>
+  <td>코어</td>
+  <td>수십 개, 하나하나가 강력함 (복잡한 분기·순차 처리)</td>
+  <td>수천~수만 개, 하나하나는 단순함 (RTX 3090만 해도 1만 개 이상)</td>
+</tr>
+<tr>
+  <td>잘하는 일</td>
+  <td>순서가 중요한 일, 조건 분기 많은 일</td>
+  <td>서로 독립인 같은 계산을 한꺼번에 많이</td>
+</tr>
+<tr>
+  <td>실행 방식</td>
+  <td>스레드 몇 개를 빠르게</td>
+  <td>SIMT: 스레드를 warp 단위로 묶어 같은 명령을 동시에 실행. 한 warp가 메모리를 기다리면 바로 다음 warp를 돌림</td>
+</tr>
+<tr>
+  <td>행렬 전용 유닛</td>
+  <td>없음</td>
+  <td>Tensor Core (행렬곱 전용)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>왜 행렬 연산인가</strong> : 행렬곱은 &quot;곱하고 더하기&quot;가 수백만 번 반복되는데, 각 칸의 계산이 서로 독립적임. 그래서 수천 개 코어에 나눠 동시에 돌릴 수 있음. 위의 가중합(입력 × 가중치를 더하기)을 입력 수천 개, 뉴런 수천 개로 키운 게 바로 행렬곱이다. 트랜스포머의 임베딩, Q·K·V 계산, FFN, LM Head가 전부 행렬곱이라 LLM은 GPU 위에서 돈다.</p>
+
+<div class="figph">📘 <b>책 그림</b> — CPU vs GPU 구조 (강의 슬라이드)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+
+<div class="figph">📘 <b>책 그림</b> — CPU GPU 메모리계층 (강의 슬라이드)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+
+<div class="callout" style="background:#FBEDE6"><div class="ci">💡</div><div class="cb"><p><strong>한 줄 정리</strong> : CPU는 복잡한 연산을 소수가 빠르게, GPU는 단순한 연산을 다수가 동시에 처리함. 딥러닝은 어차피 &quot;곱하고 더하기&quot;라는 단순 계산을 무수히 반복해서 답을 찾는 일이라(학습은 가중치 조정을 수억 번, 추론은 토큰마다 수십억 번의 곱셈·덧셈), 단순 연산을 대량으로 동시에 돌리는 GPU가 딱 맞는다.</p>
+</div></div>
+
+<div class="callout" style="background:#F1EFEC"><div class="ci">🔗</div><div class="cb"><p><strong>뒤 섹션과 연결</strong> : Prefill은 토큰 L개를 한꺼번에 넣는 &quot;행렬 × 행렬&quot;이라 GPU 코어를 꽉 채움(연산 바운드). Decode는 토큰 1개씩이라 &quot;행렬 × 벡터&quot;가 되어 계산은 적은데 가중치를 매번 메모리에서 읽어야 함(메모리 바운드). 배칭은 요청 여러 개를 묶어 Decode를 다시 &quot;행렬 × 행렬&quot;로 만드는 기법임 → 1-5, 1-6에서 다시 나옴.</p>
+</div></div>
+<p><strong>③ 필수 용어 4개 — 토큰 · 임베딩 · 텐서 · 파라미터</strong></p>
+
+<figure class="diag"><img src="images/llmso1-i-token-embedding-tensor.png" alt="토큰 · 임베딩 · 텐서 · 파라미터"><figcaption>토큰 · 임베딩 · 텐서 · 파라미터 · <a href="../diagrams/llmso1-i-token-embedding-tensor.html" target="_blank">동적 버전 열기</a></figcaption></figure>
+<table>
+<thead>
+<tr>
+  <th>용어</th>
+  <th>한 줄 뜻</th>
+  <th>쉬운 예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>토큰</td>
+  <td>모델이 읽는 글자 조각</td>
+  <td>&quot;안녕하세요&quot; → &quot;안녕&quot; + &quot;하세요&quot; 처럼 쪼갠 뒤 사전 번호(ID)를 붙임. 레고 블록과 블록 번호 (쪼개는 방식은 토크나이저마다 다름)</td>
+</tr>
+<tr>
+  <td>임베딩</td>
+  <td>토큰 번호를 뜻이 담긴 숫자 목록으로 바꾼 것</td>
+  <td>&quot;사과&quot; → [0.12, -0.53, 0.88, …] 숫자 896개 (Qwen2.5-0.5B 기준, 값은 예시). 뜻이 비슷한 &quot;배&quot;, &quot;포도&quot;는 숫자 목록도 비슷함. 의미 지도 위의 좌표</td>
+</tr>
+<tr>
+  <td>텐서</td>
+  <td>숫자를 여러 차원으로 담은 상자</td>
+  <td>숫자 1개 = 0차원, 목록 = 1차원(벡터), 엑셀 표 = 2차원(행렬), 표 여러 장 = 3차원. LLM 입력은 [배치, 토큰 수, 896] 모양의 3차원 텐서</td>
+</tr>
+<tr>
+  <td>파라미터</td>
+  <td>학습으로 정해진 숫자 전부</td>
+  <td>가중치 + 편향 + 임베딩 표. Qwen2.5-0.5B는 4.94억 개, bf16(숫자당 2바이트)이면 약 1GB = 가중치 파일 크기</td>
+</tr>
+</tbody>
+</table>
+<p><strong>파라미터 = 가중치인가?</strong> 실무에선 거의 같은 말로 씀. 정확히는 파라미터가 더 넓은 말로, 학습으로 정해지는 숫자 전부(곱하는 가중치 + 더하는 편향 + 임베딩 표 등)이고 그중 대부분이 가중치임. 헷갈리면 안 되는 건 <strong>하이퍼파라미터</strong>로, 사람이 정하는 설정값(레이어 수, 학습률, temperature, <code>--max-model-len</code>)임. &quot;7B 모델&quot; = 파라미터 70억 개라는 뜻이고, 이 숫자에 2바이트를 곱하면 GPU 메모리에 올라갈 가중치 크기가 나온다.</p>
+
+<div class="callout" style="background:#FBEDE6"><div class="ci">💡</div><div class="cb"><p><strong>&quot;가중치를 줄이는 것이 모델 최적화의 핵심이다&quot; — 맞나?</strong></p>
+<p>절반은 맞음. 최적화의 두 큰 축 중 하나다.</p>
+<p>왜 핵심인가</p>
+<ul>
+<li>Decode는 토큰 1개를 만들 때마다 <strong>가중치 전체를 GPU 메모리(HBM)에서 한 번씩 읽음</strong>. 그래서 가중치 바이트가 줄면 토큰당 시간도 거의 비례해서 줄어듦. 예를 들어 7B 모델이 bf16이면 약 14GB, FP8이면 약 7GB, INT4면 약 3.5GB</li>
+<li>가중치가 차지하던 메모리가 비면 그만큼 <strong>KV Cache 자리</strong>가 생겨서 동시에 받을 수 있는 요청 수가 늘어남</li>
+<li>모델이 작아지면 GPU 장수를 줄이거나 TP 없이 1장에 올릴 수 있어서 1-2에서 본 <strong>GPU 간 통신 병목</strong>도 같이 사라짐</li>
+</ul>
+<p>줄이는 방법 3가지 (3회에서 자세히)</p>
+<ul>
+<li><strong>양자화</strong> : 숫자 하나의 크기를 줄임 (16비트 → 8비트 → 4비트). 가장 많이 씀</li>
+<li><strong>가지치기(pruning)</strong> : 거의 0에 가까운 덜 중요한 가중치를 빼 버림</li>
+<li><strong>증류(distillation)</strong> : 큰 모델이 작은 모델을 가르쳐서 작은 모델로 대신함</li>
+</ul>
+<p>그런데 전부는 아님</p>
+<ul>
+<li>가중치는 그대로 두고 하는 최적화도 큼 : KV Cache 관리(PagedAttention, Prefix Caching), 배칭·스케줄링, FlashAttention 같은 커널, GPU 배치(TP/PP), P/D 분리. 1-1의 DeepSeek R1 38 → 600 TPS도 대부분 설정 변경이었음</li>
+<li>줄이면 정확도가 떨어질 수 있음 → 줄인 뒤에는 반드시 품질 평가를 같이 해야 함</li>
+</ul>
+<p><strong>한 줄로 : LLM 최적화는 &quot;GPU 메모리에서 읽고 담는 바이트를 줄이는 싸움&quot;이고, 가중치 줄이기(양자화)와 KV Cache 아끼기가 그 두 축이다.</strong></p>
+</div></div>
+<p><b>&quot;트랜스폼&quot; = 단어를 숫자로 바꾸는 것?</b> 반만 맞음. 단어 → 숫자는 입구(임베딩)에서 한 번이면 끝남. 트랜스포머의 진짜 일은 그 숫자를 <strong>문맥에 맞게 계속 바꾸는(변환) 것</strong>임. 예를 들어 &quot;배가 고프다&quot;와 &quot;배를 탔다&quot;의 &quot;배&quot;는 처음 임베딩은 같은 숫자 목록인데, 블록을 지날 때마다 Attention이 주변 단어를 참고해서 한쪽은 '신체'에 가까운 숫자로, 다른 쪽은 '선박'에 가까운 숫자로 바뀜. 이 변환을 GPT-2는 12번, Qwen2.5-0.5B는 24번 반복한다. 이름 자체도 원래 번역처럼 입력 문장을 출력 문장으로 바꾸는(transform) 모델이라서 붙었음.</p>
+<p><strong>토큰 → 임베딩 → 병렬 계산 → 1차원 → 다시 토큰 (GPT 기준 모양 변화)</strong></p>
+<p>GPT(Generative Pre-trained Transformer)는 디코더만 쓰는 모델이라 흐름이 딱 이렇게 감. GPT-2 Small, 토큰 5개 입력 기준.</p>
+<table>
+<thead>
+<tr>
+  <th>단계</th>
+  <th>텐서 모양</th>
+  <th>무슨 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>입력</td>
+  <td>토큰 ID 5개</td>
+  <td>문장을 쪼개 번호로 바꿈</td>
+</tr>
+<tr>
+  <td>임베딩 + 위치 정보</td>
+  <td>[5, 768]</td>
+  <td>토큰마다 숫자 768개짜리 줄 = 2차원 표</td>
+</tr>
+<tr>
+  <td>디코더 블록 × 12</td>
+  <td>[5, 768] 그대로</td>
+  <td>5개 토큰을 <strong>동시에(병렬)</strong> 계산. 모양은 그대로, 숫자만 문맥에 맞게 바뀜</td>
+</tr>
+<tr>
+  <td>마지막 토큰만 꺼냄</td>
+  <td>[768]</td>
+  <td>다음 토큰 예측엔 맨 끝 위치만 씀 → 1차원</td>
+</tr>
+<tr>
+  <td>LM Head</td>
+  <td>[50,257]</td>
+  <td>어휘 전체에 대한 점수 → 1차원</td>
+</tr>
+<tr>
+  <td>softmax + 샘플링</td>
+  <td>토큰 1개</td>
+  <td>숫자가 다시 글자가 됨</td>
+</tr>
+</tbody>
+</table>
+<p>정리하면 질문한 대로가 맞음. 입력은 한꺼번에 병렬로 계산하고, 출력은 1차원으로 좁혀서 한 번에 토큰 1개씩 직렬로 내보냄. 이 &quot;입력은 병렬, 출력은 직렬&quot;이 1-5의 Prefill(병렬) / Decode(직렬) 구분의 출발점이다. 배치까지 넣으면 앞에 배치 차원이 하나 붙어 [1, 5, 768] 이 됨.</p>
+<p><strong>벡터 1개 = 토큰 1개?</strong> 맞음. 단, &quot;벡터 1개&quot;는 숫자 1개가 아니라 숫자 896개(Qwen2.5-0.5B, GPT-2는 768개)를 한 줄로 묶은 것임. 토큰 5개면 벡터 5개라서 [5, 896] 표가 됨. 블록을 몇 번 지나도 토큰 1개당 벡터 1개는 그대로고, 안의 숫자만 문맥에 맞게 바뀜. 헷갈리기 쉬운 건 맨 끝 LM Head 출력인데, 이건 토큰 하나가 아니라 &quot;다음에 올 수 있는 토큰 15만 개 각각의 점수&quot;가 든 벡터 1개다.</p>
+<p><strong>768차원, 896차원이 어떻게 가능하지? 사람은 3차원까지밖에 못 그리는데</strong></p>
+<p>차원은 &quot;공간&quot;이라기보다 그냥 <strong>숫자 목록의 칸 수</strong>임. 사람이 머릿속에 그릴 수 있는 건 3칸(가로·세로·높이)까지지만, 컴퓨터에겐 3칸이든 768칸이든 똑같이 &quot;숫자 줄 하나&quot;일 뿐이라 계산에 아무 문제가 없음.</p>
+<ul>
+<li><strong>사람 프로필로 비유</strong> : 키 하나만 쓰면 1차원, 키·몸무게면 2차원, 키·몸무게·나이면 3차원. 여기에 연봉, 출퇴근 거리, 취미 점수… 를 계속 붙이면 100차원 프로필이 됨. 그림으로는 못 그려도 엑셀 한 줄에 100칸으로 적는 건 아무렇지 않다</li>
+<li><strong>계산 방식은 차원이 늘어도 그대로임</strong> : 두 벡터가 얼마나 비슷한지는 &quot;칸끼리 곱해서 다 더하기(내적)&quot;로 구함. 2칸이든 768칸이든 공식이 같아서, 3차원에서 되는 계산은 768차원에서도 그대로 됨. Attention의 Q·K 비교도 이 내적임</li>
+<li><strong>각 칸의 뜻은 사람이 정하지 않음</strong> : &quot;3번 칸 = 날씨 관련&quot; 같은 이름표는 없음. 학습 중에 모델이 쓸모 있는 특징을 스스로 768칸에 나눠 담고, 대부분은 여러 뜻이 섞여 있어서 사람이 하나하나 해석하긴 어려움</li>
+<li><strong>칸이 많을수록 좋은가</strong> : 더 미묘한 뜻 차이를 담을 수 있지만 그만큼 계산과 메모리가 늘어남. 차원이 커지면 행렬이 커져서 가중치는 대략 차원의 제곱으로 늘고, 보통 헤드 수도 같이 늘어서 토큰 1개당 KV Cache도 커짐 (KV Cache는 정확히는 KV 헤드 수 × head_dim에 비례해서 GQA면 덜 늘어남). 그래서 차원 수도 서빙 비용을 정하는 설정값이다</li>
+</ul>
+<h4>본론 — 트랜스포머 따라가기 (15분)</h4>
+<p>수식 없이 Transformer Explainer(GPT-2 Small)를 라이브로 띄워 놓고 &quot;The weather&quot; 다음에 무슨 단어가 나오는지 따라가 봄.</p>
+
+<div class="callout" style="background:#FBF3DB"><div class="ci">🖥️</div><div class="cb"><p><strong>라이브 시연 순서 — Transformer Explainer</strong> (<code>https://poloclub.github.io/transformer-explainer/</code>)</p>
+<ol>
+<li><strong>입력</strong> : 예시 문장을 지우고 입력창에 <code>The weather</code> 만 넣음</li>
+<li><strong>Generate 클릭</strong> : 버튼 한 번 = &quot;다음 토큰 1개를 예측해라&quot;라는 뜻. 모델 전체를 한 번 통과(forward)함</li>
+<li><strong>확률 보기</strong> : 맨 오른쪽 확률 창에 다음 후보 토큰들이 확률 순으로 뜨고, &quot; is&quot; 같은 후보가 위쪽에 나옴 (정확한 값은 화면 기준)</li>
+<li><strong>선택 → 붙이기</strong> : 확률이 높은 &quot; is&quot;가 뽑히면 입력창이 <code>The weather is</code> 로 늘어남</li>
+<li><strong>다시 Generate</strong> : 이번엔 <code>The weather is</code> 전체가 입력이 되고, 또 다음 토큰 1개를 예측함 (강의 화면에서는 &quot; getting&quot;, &quot; not&quot; 등이 나옴)</li>
+<li><strong>반복</strong> : 4~5를 계속 돌리면 문장이 한 토큰씩 길어짐 → 이게 <strong>자기회귀(autoregressive)</strong> 생성임</li>
+</ol>
+<p>화면에서 같이 짚을 것</p>
+<table>
+<thead>
+<tr>
+  <th>화면 위치</th>
+  <th>보이는 것</th>
+  <th>오늘 개념</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>왼쪽 Embedding</td>
+  <td><code>The</code>, <code> weather</code> 가 토큰으로 잘리고 번호·768차원 벡터로 바뀜</td>
+  <td>토큰, 임베딩 (③ 용어 4개)</td>
+</tr>
+<tr>
+  <td>가운데 Attention</td>
+  <td>토큰끼리 이어진 선. 굵을수록 더 많이 참고함</td>
+  <td>Self-Attention, Q·K·V</td>
+</tr>
+<tr>
+  <td>가운데 MLP</td>
+  <td>각 토큰 벡터를 한 번 더 가공</td>
+  <td>FFN</td>
+</tr>
+<tr>
+  <td>오른쪽 Probabilities</td>
+  <td>다음 토큰 후보와 확률</td>
+  <td>LM Head, softmax</td>
+</tr>
+<tr>
+  <td>위쪽 Temperature 슬라이더</td>
+  <td>0.2 → 1등만 남음, 2.0 → 후보가 고르게 퍼짐</td>
+  <td>샘플링</td>
+</tr>
+</tbody>
+</table>
+<p><strong>포인트</strong> : Generate 한 번 = 토큰 1개 = 모델 통과 1번. 답변 100토큰이면 이 버튼을 100번 누른 것과 같음. 첫 번째 Generate가 1-5의 Prefill, 그 뒤 반복이 Decode에 해당하고, 매번 앞 문장 전체를 다시 보는 비용을 줄이려고 KV Cache가 나옴.</p>
+</div></div>
+<p><strong>큰 그림 — 끝말잇기 기계</strong> : LLM은 지금까지 나온 문장을 보고 <strong>다음 한 토큰만</strong> 맞히는 기계임. 맞힌 토큰을 문장 끝에 붙이고 다시 다음 토큰을 맞힘. 이걸 <strong>자기회귀(autoregressive)</strong> 라고 부름. 그래서 응답 하나는 &quot;계산 한 번&quot;이 아니라 토큰 수만큼의 반복이고, 출력이 길수록 GPU를 오래 붙잡는다.</p>
+
+<div class="figph">📘 <b>책 그림</b> — 자기회귀 토큰생성 (책 Fig 2-2)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+
+<figure class="diag"><img src="images/llmso1-e-token-flow.png" alt="다음 토큰 하나가 만들어지는 흐름"><figcaption>다음 토큰 하나가 만들어지는 흐름 · <a href="../diagrams/llmso1-e-token-flow.html" target="_blank">동적 버전 열기</a></figcaption></figure>
+<p><strong>① 토큰화 — 문장을 레고 블록으로 쪼개기</strong> : 문장을 모델이 아는 조각(토큰)으로 자르고 번호를 매김. 단어 하나가 토큰 하나라는 보장은 없고, 한국어는 보통 더 잘게 쪼개짐. GPT-2의 어휘 사전은 50,257개.</p>
+<p><strong>② 임베딩 — 블록마다 의미 지도 좌표 주기</strong> : 번호만으론 의미가 없으니 각 토큰을 숫자 768개짜리 벡터로 바꿈. 비슷한 뜻의 단어는 지도에서 가까운 곳에 놓임. 여기에 <strong>위치 정보</strong>(몇 번째 단어인지 번호표)를 더해 줌. 안 그러면 &quot;개가 사람을 물었다&quot;와 &quot;사람이 개를 물었다&quot;를 구분 못 함.</p>
+<p><strong>③ Self-Attention — 회의에서 앞사람 발언 참고하기</strong> : 각 토큰이 앞에 나온 토큰들을 훑어보고 &quot;나랑 관련 있는 게 누구지?&quot;를 계산함. &quot;US capital city&quot;에서 capital이 &quot;자본&quot;이 아니라 &quot;수도&quot;인 걸 US를 보고 알아내는 단계임. 토큰마다 세 가지를 만듦.</p>
+<ul>
+<li><strong>Q(Query)</strong> = 내가 찾는 것 (&quot;나는 어떤 정보가 필요하지?&quot;)</li>
+<li><strong>K(Key)</strong> = 내가 가진 꼬리표 (&quot;나는 이런 정보를 갖고 있어&quot;)</li>
+<li><strong>V(Value)</strong> = 실제 내용물</li>
+<li>Q와 K를 맞대 보고(내적) 점수가 높은 토큰의 V를 많이 섞어 가져옴. 이 계산을 여러 &quot;머리(head)&quot;가 각자 다른 관점(문법, 위치, 의미)으로 동시에 함 = <strong>Multi-Head Attention</strong></li>
+<li>미래 토큰은 못 보게 가림(<strong>Causal Mask</strong>). 시험 볼 때 뒷장 정답을 못 넘겨보게 하는 것</li>
+</ul>
+
+<div class="figph">📘 <b>책 그림</b> — 멀티헤드어텐션 (책 Fig 2-5)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+<p><strong>Q, K, V를 직관적으로 — 도서관 검색</strong></p>
+<p>Attention은 &quot;지금 토큰이 앞 토큰들 중 누구 정보를 얼마나 가져올지&quot; 정하는 검색임. 도서관에 비유하면 딱 맞음.</p>
+<table>
+<thead>
+<tr>
+  <th></th>
+  <th>도서관</th>
+  <th>Attention에서</th>
+  <th>한 줄 뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Q (Query)</td>
+  <td>내가 입력한 <strong>검색어</strong></td>
+  <td>지금 처리 중인 토큰이 던지는 질문</td>
+  <td>&quot;나는 이런 정보가 필요해&quot;</td>
+</tr>
+<tr>
+  <td>K (Key)</td>
+  <td>책마다 붙은 <strong>제목·태그</strong></td>
+  <td>앞 토큰들이 내건 이름표</td>
+  <td>&quot;나는 이런 정보를 갖고 있어&quot;</td>
+</tr>
+<tr>
+  <td>V (Value)</td>
+  <td>책의 <strong>실제 내용</strong></td>
+  <td>앞 토큰들이 실제로 넘겨줄 정보</td>
+  <td>&quot;골라 가면 이걸 줄게&quot;</td>
+</tr>
+</tbody>
+</table>
+<p>순서는 이렇게 감</p>
+<ol>
+<li>검색어(Q)를 책 태그(K)마다 맞대 보고 얼마나 맞는지 점수를 냄 (Q·K 내적)</li>
+<li>점수를 비율로 바꿈 (softmax, 합이 1). 맞는 책일수록 비율이 큼</li>
+<li>비율대로 책 내용(V)을 섞어서 가져감 → 이게 그 토큰의 새 벡터</li>
+</ol>
+<p><strong>작은 숫자 예시 — &quot;The weather is&quot; 에서 &quot;is&quot; 가 주변을 볼 때</strong> (2차원, 숫자는 설명용)</p>
+<ul>
+<li>&quot;is&quot; 의 Q = [1, 0] → &quot;나는 동사인데 주어가 누구지?&quot;</li>
+<li>K : &quot;The&quot; = [0, 1] (관사), &quot;weather&quot; = [1, 0.2] (주어감 명사), &quot;is&quot; 자신 = [0.5, 0.5]</li>
+<li>점수(Q·K) : The 0, weather 1.0, is 0.5</li>
+<li>softmax 비율 : The 약 19%, weather 약 51%, is 약 31%</li>
+<li>결과 : 0.19 × V(The) + 0.51 × V(weather) + 0.31 × V(is) → &quot;is&quot; 벡터에 &quot;weather&quot; 정보가 가장 많이 섞임</li>
+</ul>
+<p>실제로는 점수를 √(head 차원)으로 나눈 뒤 softmax 함 (64차원이면 8로 나눔). 숫자가 너무 커져서 한 토큰에만 몰리는 걸 막는 장치임.</p>
+<p><strong>K와 V를 왜 따로 두나?</strong> &quot;찾을 때 쓰는 정보&quot;와 &quot;가져갈 정보&quot;가 다르기 때문임. 책을 찾을 땐 제목·태그로 찾지만, 찾아서 읽는 건 본문임. 토큰도 &quot;나 주어야&quot;라는 표시(K)로 선택되고, 넘겨주는 건 &quot;weather라는 뜻&quot;(V)임.</p>
+<p><strong>Q, K, V는 어디서 나오나?</strong> 같은 토큰 벡터에 서로 다른 가중치 행렬 3개(Wq, Wk, Wv)를 곱해서 만듦. 같은 사람이 상황에 따라 질문자·이름표·내용물 세 가지 역할 카드를 따로 들고 있는 셈이다. 이 Wq·Wk·Wv가 학습으로 정해지는 파라미터고, 2. 실습의 <code>q_proj</code>, <code>k_proj</code>, <code>v_proj</code> 가 바로 이것임.</p>
+<p><strong>서빙과 연결</strong> : 새 토큰을 만들 때 Q는 새 토큰 것 1개만 필요하지만, K와 V는 앞 토큰 전부 것이 필요함. 그래서 앞 토큰들의 K, V만 저장해 두고 재사용하는 게 KV Cache다 (Q는 저장 안 함, 1-5).</p>
+
+<div class="callout" style="background:#FBEDE6"><div class="ci">💡</div><div class="cb"><p><strong>Self-Attention = 결국 문맥 보고 맞추기?</strong></p>
+<p>거의 맞음. 정확히는 <strong>&quot;문맥을 보고 각 토큰의 뜻을 문맥에 맞게 고쳐 쓰기&quot;</strong> 임. 다음 단어를 실제로 맞히는(고르는) 건 맨 끝 LM Head가 하고, Self-Attention은 맞히기 좋게 재료를 다듬어 주는 단계다.</p>
+<ul>
+<li>&quot;배가 고프다&quot;의 &quot;배&quot; → 고프다를 보고 '신체' 쪽 벡터로 고쳐 씀</li>
+<li>&quot;The weather is&quot;의 &quot;is&quot; → weather를 보고 '날씨에 대해 말하는 중'이라는 정보를 담음</li>
+<li>이렇게 블록마다 문맥 반영을 반복한 뒤, 마지막 토큰의 벡터로 LM Head가 다음 토큰을 고름</li>
+</ul>
+<p><strong>왜 &quot;Self&quot; 인가</strong> : 같은 문장 안의 토큰끼리 서로 보기 때문임. 번역 모델의 디코더처럼 다른 문장(인코더가 읽은 원문)을 보는 건 Cross-Attention 이라고 부름. GPT 같은 디코더 전용 모델은 Self-Attention만 씀.</p>
+</div></div>
+<p><strong>Head(머리)는 왜 여러 개인가?</strong></p>
+<p>한 문장 안에는 관계가 여러 종류라서, 한 번의 Attention으로는 다 못 잡기 때문임. Attention 하나는 결국 &quot;누구를 얼마나 참고할지&quot; 가중치를 한 세트만 만드는데, 여러 관계를 한 세트에 섞으면 평균처럼 뭉개짐.</p>
+<ul>
+<li><strong>비유 — 검토자 여러 명</strong> : 보고서 하나를 문법 담당, 사실관계 담당, 맥락 담당이 각자 따로 읽고 메모를 합치는 것과 같음. 혼자 다 보려면 하나를 놓치기 쉬움</li>
+<li><strong>예시</strong> : &quot;철수는 어제 산 책을 영희에게 줬다&quot;의 &quot;줬다&quot;를 처리할 때 한 head는 주어 &quot;철수&quot;, 다른 head는 받는 사람 &quot;영희&quot;, 또 다른 head는 시제 &quot;어제&quot;를 집중해서 볼 수 있음 (head마다 실제로 뭘 보는지는 학습이 정하고, 사람이 정해 주지 않음)</li>
+<li><strong>방법 — 차원을 나눠서 동시에</strong> : GPT-2는 768차원을 64차원짜리 12개로 쪼개 12개 head가 각자 Q·K·V를 만들어 <strong>동시에(병렬)</strong> Attention을 계산함. 끝나면 12개 결과를 다시 이어 붙여 768차원으로 합침(o_proj). 큰 Attention 1개를 작은 Attention 12개로 나눈 거라 계산량은 거의 그대로임</li>
+<li><strong>Transformer Explainer에서</strong> : Attention 화면에 &quot;Head 1 of 12&quot; 같은 선택기가 있어서 head를 바꿔 가며 보면 선 굵기 패턴이 head마다 다른 걸 볼 수 있음</li>
+</ul>
+<p><strong>서빙에서 head가 중요한 이유</strong></p>
+<ul>
+<li><strong>KV Cache 크기를 정함</strong> : head마다 K, V를 저장해서 KV head가 많을수록 KV Cache가 커짐. 그래서 나온 게 K/V head 수를 줄이는 방식임 — MHA(Q·K·V head 수 같음) → GQA(Query head 여러 개가 K/V head 하나 공유, Qwen2.5-0.5B는 14:2) → MQA(K/V head 1개). 3회에서 자세히</li>
+<li><strong>TP가 head 단위로 쪼갬</strong> : TP로 GPU 여러 장에 나눌 때 head를 GPU별로 나눠 맡김. 그래서 vLLM에선 Attention head 수가 TP 크기로 나누어떨어져야 함 (예: head 14개면 TP 2·7은 되고 4·8은 안 됨). KV head 수보다 TP가 크면 KV head를 GPU마다 복사해서 씀</li>
+</ul>
+<p><strong>④ FFN — 각자 메모 정리</strong> : Attention으로 모은 문맥을 토큰마다 한 번 더 가공함. 768차원을 3,072로 넓혔다 다시 768로 줄이며 정보를 다듬음.</p>
+<p><strong>MLP(= FFN)는 뭘 하나? — Attention이 회의라면 MLP는 각자 자리에 돌아가 생각하기</strong></p>
+<p>Transformer Explainer 화면의 MLP가 이 FFN임. 이름만 다르고 같은 것.</p>
+<table>
+<thead>
+<tr>
+  <th></th>
+  <th>Attention</th>
+  <th>MLP (FFN)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>비유</td>
+  <td>회의 — 다른 사람 말을 듣고 정보 모으기</td>
+  <td>자리로 돌아가 혼자 생각하고 정리하기</td>
+</tr>
+<tr>
+  <td>보는 범위</td>
+  <td>토큰끼리 서로 봄 (문맥)</td>
+  <td>토큰 하나씩 따로 처리, 다른 토큰 안 봄</td>
+</tr>
+<tr>
+  <td>하는 일</td>
+  <td>&quot;누구 정보를 얼마나 가져올지&quot;</td>
+  <td>모은 정보를 해석하고, 학습 때 익힌 지식을 꺼내 덧붙임</td>
+</tr>
+</tbody>
+</table>
+<p><strong>구조 — 넓혔다가 다시 줄이기</strong></p>
+<ul>
+<li>GPT-2 : 768 → 3,072 (4배로 넓힘) → GELU → 768로 다시 줄임</li>
+<li>Qwen2.5-0.5B : 896 → 4,864 (gate_proj · up_proj) → SiLU → 896 (down_proj). SwiGLU라는 &quot;문(gate)&quot; 달린 변형임</li>
+<li>넓히는 이유 : 잠깐 넓은 작업대에 펼쳐 놓고 여러 특징을 따로따로 확인한 뒤, 필요한 것만 다시 접어 넣는 것</li>
+<li>중간의 GELU·SiLU(활성화 함수)가 꼭 필요한 이유 : 곱하고 더하기만 여러 번 하면 결국 곱하고 더하기 한 번과 같아짐. 중간에 꺾어 주는 함수가 있어야 층을 쌓는 의미가 생김</li>
+</ul>
+<p><strong>지식 창고 역할</strong> : 연구에서는 MLP가 &quot;에펠탑 → 파리&quot; 같은 사실 지식을 저장하는 곳으로 해석함. Attention이 &quot;지금 에펠탑 얘기 중&quot;이라는 문맥을 모아 오면, MLP가 그 단서를 보고 &quot;파리&quot;와 관련된 정보를 벡터에 덧붙이는 식이다.</p>
+<p><strong>서빙과 연결</strong></p>
+<ul>
+<li><strong>파라미터 대부분이 MLP</strong> : GPT-2 기준 블록 하나에서 Attention 가중치는 약 4 × 768², MLP는 약 8 × 768²라서 MLP가 약 2/3를 차지함. Decode 때 매번 읽는 가중치도 대부분 MLP라서 양자화 효과도 여기서 크게 남</li>
+<li><strong>MoE(Mixture of Experts)</strong> : MLP를 여러 개(전문가)로 나눠 두고 토큰마다 몇 개만 골라 쓰는 구조. DeepSeek, gpt-oss 같은 모델이 이 방식임. 전체 파라미터는 크지만 토큰당 실제 계산은 일부만 해서 빠름. 대신 전문가들을 GPU에 나눠 두는 EP(Expert Parallelism)가 필요해짐 (4회)</li>
+</ul>
+
+<div class="figph">📘 <b>책 그림</b> — 디코더블록 (책 Fig 2-4)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+<p><strong>⑤ 블록 반복 — 여러 번 퇴고하기</strong> : ③+④가 블록 하나고, GPT-2 Small은 이걸 12번, Qwen2.5-0.5B는 24번 반복함. 층이 깊어질수록 단어 → 문법 → 의미 → 맥락 순으로 이해가 깊어진다고 보면 됨.</p>
+<p><strong>GPT는 왜 블록을 이렇게 많이 쌓나?</strong></p>
+<p>블록 하나가 할 수 있는 일에 한계가 있어서임. 블록 하나 = Attention으로 &quot;주변 토큰 한 번 훑어보기&quot; + FFN으로 &quot;한 번 정리하기&quot; 딱 1회분이라, 한 블록만으로는 깊은 이해가 안 됨.</p>
+<ul>
+<li><strong>정보는 한 블록에 한 걸음씩만 퍼짐</strong> : &quot;철수가 영희에게 책을 줬다. 그녀는 그것을 읽었다&quot;에서 &quot;그것 = 책&quot;을 알려면 그녀 → 영희, 그것 → 책 → 준 사람 같은 관계를 여러 번 이어 붙여야 함. 블록 1개는 이 연결을 한 단계만 함. 블록이 많을수록 여러 단계를 거친 관계(문장 사이, 문단 사이)까지 이어 볼 수 있음</li>
+<li><strong>층마다 하는 일이 달라짐</strong> : 대체로 앞쪽 블록은 철자·문법 같은 표면 정보, 중간은 단어 뜻·문장 구조, 뒤쪽은 문맥·추론·다음 토큰 결정 쪽을 맡는다고 알려져 있음. 공장 조립 라인처럼 단계마다 조금씩 완성도를 올리는 구조</li>
+<li><strong>크게 만들수록 똑똑해짐(스케일링)</strong> : 모델을 키울 때 차원(폭)과 블록 수(깊이)를 같이 늘리면 성능이 꾸준히 오른다는 게 확인됐음. 그래서 큰 모델일수록 블록이 많음</li>
+</ul>
+<table>
+<thead>
+<tr>
+  <th>모델</th>
+  <th>블록 수</th>
+  <th>차원</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>GPT-2 Small (124M)</td>
+  <td>12</td>
+  <td>768</td>
+</tr>
+<tr>
+  <td>GPT-2 XL (1.5B)</td>
+  <td>48</td>
+  <td>1,600</td>
+</tr>
+<tr>
+  <td>Qwen2.5-0.5B</td>
+  <td>24</td>
+  <td>896</td>
+</tr>
+<tr>
+  <td>GPT-3 (175B)</td>
+  <td>96</td>
+  <td>12,288</td>
+</tr>
+</tbody>
+</table>
+<p><strong>서빙에서 블록 수가 중요한 이유</strong></p>
+<ul>
+<li><strong>토큰 1개 = 블록 전부를 순서대로 통과</strong> : 블록 N은 블록 N-1의 결과가 있어야 시작할 수 있어서 블록끼리는 병렬이 안 됨. 블록이 많을수록 토큰 하나 만드는 시간(ITL)이 길어짐</li>
+<li><strong>KV Cache는 블록마다 따로</strong> : 블록 하나하나가 자기 K, V를 저장해서 KV Cache 크기 = 블록 수에 비례함 (3. 실무에서 확인의 계산식에 레이어 수가 들어가는 이유)</li>
+<li><strong>GPU 나누는 방식이 여기서 갈림</strong> : 블록 안의 행렬을 쪼개면 TP, 블록 묶음을 GPU별로 나누면 PP(예: 96블록을 GPU 4장에 24개씩). 1-2에서 본 &quot;노드 안은 TP, 노드 간은 PP&quot;가 이 구조에서 나온다</li>
+</ul>
+<p><strong>⑥ LM Head + 샘플링 — 15만 개 보기 객관식</strong> : 마지막 토큰의 벡터를 어휘 전체 점수(logit)로 바꾸고 확률로 만든 뒤 하나를 뽑음. temperature가 낮으면 1등만 고르고, 높으면 다양하게 고름. 같은 질문에 매번 답이 다른 이유가 이 샘플링임.</p>
+
+<div class="figph">📘 <b>책 그림</b> — 디코더전용 구조 (책 Fig 2-3)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+<p><b>&quot;안녕하&quot; 다음은? — LLM은 결국 다음 토큰 확률 맞히기</b></p>
+<p>&quot;안녕하&quot;를 넣으면 모델은 어휘 전체에 확률을 매김. 예를 들면 &quot;세&quot; 70%, &quot;십&quot; 15%, &quot;고&quot; 8% 같은 식(숫자는 설명용). 샘플링으로 &quot;세&quot;가 뽑히면 &quot;안녕하세&quot;를 다시 넣고, 이번엔 &quot;요&quot;가 높게 나옴. 정확히는 단어가 아니라 <strong>토큰</strong> 단위라서, 토크나이저에 따라 &quot;안녕&quot;+&quot;하&quot;로 쪼개지기도 하고 &quot;세요&quot;가 한 토큰일 수도 있음.</p>
+<p><strong>이 기준으로 보는 인코더 vs 디코더</strong></p>
+<table>
+<thead>
+<tr>
+  <th>구분</th>
+  <th>인코더 (Encoder)</th>
+  <th>디코더 (Decoder)</th>
+  <th>인코더-디코더</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>하는 일</td>
+  <td>문장을 <strong>이해</strong>해서 벡터로 요약</td>
+  <td>다음 토큰을 <strong>생성</strong></td>
+  <td>인코더로 읽고 디코더로 생성</td>
+</tr>
+<tr>
+  <td>보는 방향</td>
+  <td>양방향 (앞뒤 다 봄)</td>
+  <td>한 방향 (앞만 봄, Causal Mask)</td>
+  <td>인코더는 양방향, 디코더는 한 방향 + 인코더 결과 참조</td>
+</tr>
+<tr>
+  <td>&quot;안녕하세요&quot; 예시</td>
+  <td>문장 전체를 보고 &quot;인사말&quot;이라는 의미 벡터를 만듦. 학습은 &quot;안녕[빈칸]세요&quot;의 빈칸 맞히기</td>
+  <td>&quot;안녕하&quot; → &quot;세&quot; → &quot;요&quot;를 하나씩 이어 씀</td>
+  <td>&quot;안녕하세요&quot;를 다 읽은 뒤 &quot;Hello&quot;를 하나씩 생성 (번역)</td>
+</tr>
+<tr>
+  <td>비유</td>
+  <td>문제지 전체를 읽고 요약하는 독해</td>
+  <td>끝말잇기</td>
+  <td>통역사 (다 듣고 → 말하기)</td>
+</tr>
+<tr>
+  <td>대표 모델</td>
+  <td>BERT, 임베딩 모델 (RAG 검색용)</td>
+  <td>GPT, Llama, Qwen, DeepSeek</td>
+  <td>원조 Transformer, T5, BART, Whisper</td>
+</tr>
+<tr>
+  <td>서빙 특성</td>
+  <td>forward 1번으로 끝. Decode·KV Cache 없음</td>
+  <td>토큰 수만큼 반복. KV Cache, Prefill/Decode가 핵심</td>
+  <td>둘 다 있음</td>
+</tr>
+</tbody>
+</table>
+
+<figure class="diag"><img src="images/llmso1-f-enc-dec.png" alt="인코더 vs 디코더"><figcaption>인코더 vs 디코더 · <a href="../diagrams/llmso1-f-enc-dec.html" target="_blank">동적 버전 열기</a></figcaption></figure>
+<p>지금 쓰는 생성형 LLM은 거의 다 <strong>디코더만 쓰는(Decoder-only)</strong> 구조임. 원래 2017년 트랜스포머는 번역용 인코더-디코더였는데, GPT가 디코더만 떼어 &quot;다음 토큰 맞히기&quot;를 대규모로 학습시킨 게 지금 LLM의 출발이다. 서빙 관점에선 이게 핵심인데, 디코더는 토큰을 하나씩 이어 쓰니까 1-5의 KV Cache와 Prefill/Decode 문제가 생기고, 인코더(임베딩 모델)는 한 번 계산으로 끝나서 서빙 방식이 완전히 다름. 우리가 RAG를 붙이면 둘 다 서빙하게 된다.</p>
+<p><strong>학습 vs 추론</strong> : 학습은 가중치를 바꾸는 과정이고, 서빙(추론)은 가중치를 고정한 채 위 계산만 반복함. 서빙 엔지니어가 다루는 건 이 &quot;고정된 가중치를 얼마나 빨리, 많이 돌리느냐&quot;임.</p>
+<p>**실제 모델로 보기 — Qwen2.5-0.5B **<strong><code>config.json</code></strong></p>
+<table>
+<thead>
+<tr>
+  <th>항목</th>
+  <th>값</th>
+  <th>쉽게 말하면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>hidden_size</td>
+  <td>896</td>
+  <td>토큰 하나를 표현하는 숫자 개수</td>
+</tr>
+<tr>
+  <td>num_hidden_layers</td>
+  <td>24</td>
+  <td>퇴고 횟수 (블록 반복)</td>
+</tr>
+<tr>
+  <td>num_attention_heads</td>
+  <td>14</td>
+  <td>Attention 머리 수 (head_dim = 896 ÷ 14 = 64)</td>
+</tr>
+<tr>
+  <td>num_key_value_heads</td>
+  <td>2</td>
+  <td>K/V 머리 수 → <strong>GQA</strong>, Query 7개가 K/V 1쌍 공유</td>
+</tr>
+<tr>
+  <td>vocab_size</td>
+  <td>151,936</td>
+  <td>객관식 보기 개수 (다국어라 GPT-2보다 3배 큼)</td>
+</tr>
+<tr>
+  <td>max_position_embeddings</td>
+  <td>32,768</td>
+  <td>한 번에 볼 수 있는 최대 토큰 수</td>
+</tr>
+<tr>
+  <td>총 파라미터</td>
+  <td>약 4.94억</td>
+  <td></td>
+</tr>
+</tbody>
+</table>
+<p><code>num_key_value_heads: 2</code> 가 서빙에선 제일 중요한 줄임. K/V 머리가 14개가 아니라 2개라 다음 섹션의 KV Cache가 약 1/7로 줄어듦. 모델 고를 때 config만 봐도 GPU 메모리 계획이 나온다.</p>
+
+<div class="callout" style="background:#FBF3DB"><div class="ci">🗣️</div><div class="cb"><p><strong>발표 포인트</strong> : 수식은 건너뜀. 서빙 엔지니어가 가져갈 건 딱 두 개 — &quot;Attention은 문장이 길수록 비싸진다&quot;, &quot;앞 토큰들의 K와 V는 다시 쓸 수 있다&quot;. 이게 다음 섹션 전부임. Explainer에서 temperature를 0.2 / 1.0 / 2.0으로 바꿔 확률 분포가 변하는 걸 보여주면 반응이 좋음.</p>
+</div></div>
+
+<div class="callout" style="background:#FBEDE6"><div class="ci">🎬</div><div class="cb"><p><strong>더 보기 (선택, 사전 시청 추천)</strong> : <a href="https://www.youtube.com/watch?v=Px9du4zhF30&amp;t=719s">LLM은 계산하는 걸까, 외운 걸까? | 그로킹 (Grokking) — 웰츠랩스 Welch Labs Korea</a> (11:59부터)</p>
+<p>1-4에서 본 임베딩 → Attention → FFN이 그냥 블랙박스가 아니라, 학습이 끝나면 그 안에 실제 &quot;계산하는 구조&quot;가 생긴다는 걸 보여주는 영상임. 작은 트랜스포머가 처음엔 정답을 외우다가 학습을 오래 하면 갑자기 규칙을 깨우치는(그로킹) 현상을 다룸. 학습 쪽 얘기라 이번 회차 본론은 아니지만, &quot;트랜스포머 안에서 무슨 일이 일어나나&quot;에 대한 감을 잡기 좋다. 1-4 끝에 2~3분 소개만 하고 각자 시청.</p>
+</div></div>
+<h3 id="s9">1-5. Prefill vs Decode, 그리고 KV Cache (12분)</h3>
+<p><strong>KV Cache 없이 생성하면</strong> : 새 토큰 1개를 얻으려고 매번 전체 시퀀스를 다시 넣음. Attention의 Q·K 내적은 L개 query × L개 key라서 계산량이 O(L²·D). 문장이 길어질수록 토큰당 시간이 점점 늘어남. 결과로 쓰는 건 맨 마지막 위치 하나인데 나머지는 다 버림.</p>
+
+<div class="figph">📘 <b>책 그림</b> — KVCache없이 재계산 (책 Fig 2-9)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+<p><strong>KV Cache</strong> : 이미 계산한 이전 토큰들의 K, V를 GPU 메모리에 저장해 두고 재사용함. 시험 볼 때 앞 문제 풀이를 메모해 두고 다음 문제에서 그대로 갖다 쓰는 것.</p>
+<ul>
+<li>Query는 이전 토큰에 의존하지 않음 → 새 토큰 1개의 Q만 계산</li>
+<li>출력도 마지막 위치만 씀 → 새 토큰 1개만 forward</li>
+<li>K, V는 전체 시퀀스가 필요함 → 캐시에서 꺼내고 새 것만 추가</li>
+<li>결과 : 스텝당 계산량 O(L²·D) → O(L·D)</li>
+</ul>
+
+<div class="figph">📘 <b>책 그림</b> — KVCache 재사용 (책 Fig 2-10)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+<p>책 실측 : 100토큰 생성에 캐시 없음 9.12초 → KV Cache 사용 3.14초 (약 3배). 캐시를 쓰면 첫 토큰 이후 토큰당 시간이 일정하게 유지됨.</p>
+
+<div class="figph">📘 <b>책 그림</b> — 토큰별 생성시간 (책 Fig 2-13)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+<p>대신 <strong>계산 병목이 메모리 병목으로 옮겨감.</strong> KV Cache는 GPU 메모리를 계속 먹고, 출력 길이를 미리 모르니 크기 예측도 어려움. 이게 1-6의 PagedAttention이 나온 배경이다.</p>
+
+<div class="figph">📘 <b>책 그림</b> — GPU메모리 구성 (강의 슬라이드)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+
+<figure class="diag"><img src="images/llmso1-g-prefill-decode.png" alt="Prefill · Decode · KV Cache"><figcaption>Prefill · Decode · KV Cache · <a href="../diagrams/llmso1-g-prefill-decode.html" target="_blank">동적 버전 열기</a></figcaption></figure>
+<table>
+<thead>
+<tr>
+  <th>구분</th>
+  <th>Prefill</th>
+  <th>Decode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>하는 일</td>
+  <td>프롬프트 전체를 한 번에 처리, KV Cache 채움, 첫 토큰 생성</td>
+  <td>토큰 1개씩 반복 생성</td>
+</tr>
+<tr>
+  <td>병렬성</td>
+  <td>높음 (토큰 L개 동시)</td>
+  <td>낮음 (순차 의존)</td>
+</tr>
+<tr>
+  <td>병목</td>
+  <td>연산 (compute-bound)</td>
+  <td>메모리 대역폭 (memory-bound)</td>
+</tr>
+<tr>
+  <td>좌우하는 지표</td>
+  <td><strong>TTFT</strong> (첫 토큰까지 시간)</td>
+  <td><strong>ITL</strong> (토큰 사이 간격)</td>
+</tr>
+<tr>
+  <td>커지는 경우</td>
+  <td>긴 프롬프트, RAG, 500쪽 PDF 요약</td>
+  <td>긴 출력, 챗봇 답변, 스토리 생성</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Compute-bound vs Memory-bound</strong> : 주방으로 치면 Prefill은 요리사 손(연산)이 모자란 상황이고, Decode는 냉장고까지 왔다 갔다 하는 동선(메모리 대역폭)이 막힌 상황임. Decode 중에는 GPU 사용률이 낮아 보여도 실제로는 메모리 대역폭이 꽉 차 있을 수 있어서, &quot;GPU가 놀고 있다&quot;고 판단하면 안 됨.</p>
+
+<div class="figph">📘 <b>책 그림</b> — Prefill Decode 단계 (강의 슬라이드)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+
+<div class="figph">📘 <b>책 그림</b> — Compute vs Memory bound (강의 슬라이드)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+<p>둘이 같은 GPU에서 섞이면 Prefill이 Decode를 막아서 ITL이 튀고, 반대로 Decode가 Prefill을 막아 TTFT가 늘어남. 그래서 아예 분리하는 <strong>P/D Disaggregation</strong>까지 나옴 (4회). 이때 KV Cache를 노드 간에 넘겨야 해서 1-2의 노드 간 대역폭 문제가 다시 등장한다.</p>
+<h3 id="s10">1-6. vLLM이 빠른 이유 (7분)</h3>
+<p>같은 GPU, 같은 모델, 같은 프롬프트에서 HF pipeline 19.58초 vs vLLM 1.12초 (책 실측, 약 17배). 차이는 엔진 구조에서 남.</p>
+
+<div class="figph">📘 <b>책 그림</b> — vLLM 아키텍처 (책 Fig 8-1)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+<p><strong>PagedAttention</strong> : 2023년 이전 서빙 시스템은 출력 길이를 모르니 요청마다 최대 길이(예: 4,096토큰)만큼 연속 메모리를 통째로 예약함. 실제로 200토큰만 쓰면 나머지는 놀고(내부 단편화), 요청 사이 빈틈도 못 씀(외부 단편화). vLLM 팀 측정으로 KV Cache 실사용률이 20~38.2%에 그쳤음.</p>
+<p>PagedAttention은 OS 가상 메모리 페이징을 그대로 가져옴. KV Cache를 16~32토큰짜리 고정 크기 블록으로 쪼개고, 요청마다 <strong>블록 테이블</strong>(논리 블록 → 물리 블록 주소)을 둠. 도서관에서 책을 한 서가에 몰아 꽂지 않고 빈 칸 아무 데나 꽂은 뒤 목록 카드로 위치를 찾는 방식임.</p>
+
+<div class="figph">📘 <b>책 그림</b> — PagedAttention 블록테이블 (책 Fig 6-13)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+
+<figure class="diag"><img src="images/llmso1-h-paged-attention.png" alt="PagedAttention 블록 테이블"><figcaption>PagedAttention 블록 테이블 · <a href="../diagrams/llmso1-h-paged-attention.html" target="_blank">동적 버전 열기</a></figcaption></figure>
+<ul>
+<li>내부 단편화 → 요청당 마지막 블록 1개 이하로 줄어듦</li>
+<li>외부 단편화 → 블록 크기가 같아서 사라짐</li>
+<li>아낀 메모리 = 더 많은 동시 요청 → 같은 지연시간에서 처리량 2~4배</li>
+<li>빔 서치처럼 앞부분이 같은 시퀀스는 같은 물리 블록을 공유(copy-on-write)함. 공유분이 캐시의 최대 55%</li>
+</ul>
+<p><strong>Batching</strong> : 여러 요청을 한 번의 forward에 묶음. 가중치는 모든 요청이 같이 쓰니까 한 번 읽어서 여러 요청에 재사용됨 → Decode의 메모리 병목을 완화함. 책 실습에서 프롬프트 4개를 배치로 돌리면 1.06초, 순차로 돌리면 2.39초(약 2.2배).</p>
+
+<div class="figph">📘 <b>책 그림</b> — 배치추론 (책 Fig 2-14)<br><span>저작권 때문에 공개 레포에는 책 그림을 넣지 않음. 원본은 강의 PDF 해당 Fig 참고</span></div>
+<table>
+<thead>
+<tr>
+  <th>방식</th>
+  <th>동작</th>
+  <th>문제</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Static</td>
+  <td>배치가 꽉 찰 때까지 대기 후 시작</td>
+  <td>먼저 온 요청이 오래 기다림</td>
+</tr>
+<tr>
+  <td>Dynamic</td>
+  <td>꽉 차거나 timeout 지나면 시작</td>
+  <td>짧은 응답이 끝나도 배치 전체 끝날 때까지 슬롯이 빔</td>
+</tr>
+<tr>
+  <td>Continuous</td>
+  <td>토큰 스텝 단위로 끝난 자리에 새 요청 투입</td>
+  <td>최대 23배 처리량 (Anyscale, 2023)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Streaming</strong> : 토큰이 나오는 즉시 클라이언트로 보냄. 체감 지연은 줄지만 백엔드의 Decode 총비용은 그대로라서, UX 지표와 용량 계획은 따로 봐야 함. 중간에 <code>engine.abort(request_id)</code>로 끊으면 GPU 자원도 아낌.</p>
+<p>그 밖에 CUDA Graph 캡처(커널 실행 오버헤드 제거), FlashAttention 커널이 기본으로 들어가 있음. 세부는 3회.</p>
+<h2 id="s11">2. 실습 (데모 8분)</h2>
+<p>Transformer Explainer는 1-4에서 라이브로 이미 씀. 아래 ①②는 발표자가 Colab(T4)이나 사내 GPU 노드에서 미리 돌려 결과를 캡처해 오는 걸 권장함.</p>
+<p><strong>① Qwen2.5-0.5B 구조 확인 (결과 리뷰)</strong></p>
+<pre><code class="language-py">from transformers import AutoConfig, AutoModelForCausalLM
+cfg = AutoConfig.from_pretrained(&quot;Qwen/Qwen2.5-0.5B-Instruct&quot;)
+print(cfg.hidden_size, cfg.num_hidden_layers, cfg.num_attention_heads, cfg.num_key_value_heads)
+model = AutoModelForCausalLM.from_pretrained(&quot;Qwen/Qwen2.5-0.5B-Instruct&quot;)
+print(model.model.layers[0].self_attn)   # q_proj [896,896] vs k_proj [128,896] → GQA 확인
+</code></pre>
+<p><strong>② KV Cache on/off + vLLM 첫 실행 (결과 리뷰)</strong></p>
+<ul>
+<li>CH2 노트북 <code>ch2_Workthrough_LLM_execution.ipynb</code> 의 캐시 없음 / <code>past_key_values</code> 사용 버전 토큰당 시간 그래프 비교</li>
+<li>vLLM은 아래 두 가지 방식만 보여줌</li>
+</ul>
+<pre><code class="language-bash"># OpenAI 호환 서버로 띄우기
+vllm serve Qwen/Qwen2.5-0.5B-Instruct --dtype bfloat16 --max-model-len 8192 --gpu-memory-utilization 0.8
+
+# 호출 (stream=true 로 토큰 스트리밍 확인)
+curl http://localhost:8000/v1/chat/completions -H &quot;Content-Type: application/json&quot; -d '{
+  &quot;model&quot;: &quot;Qwen/Qwen2.5-0.5B-Instruct&quot;,
+  &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;대한민국 수도를 짧게 소개해줘&quot;}],
+  &quot;max_tokens&quot;: 128, &quot;stream&quot;: true }'
+</code></pre>
+<p>기동 로그에서 볼 것 : <code># GPU blocks</code> / KV cache 크기 줄, <code>Capturing CUDA graphs</code>, FlashAttention 백엔드 선택 줄.</p>
+<h2 id="s12">3. 실무에서 확인</h2>
+<p><strong>KV Cache 메모리 어림 계산</strong> : 토큰 1개당 KV 크기 = 2(K, V) × 레이어 수 × KV 헤드 수 × head_dim × 바이트 수. Qwen2.5-0.5B(bf16)면 2 × 24 × 2 × 64 × 2B = 12,288B ≈ 12KB/토큰. 32K 컨텍스트 꽉 채운 요청 1개가 약 384MB를 먹음. 큰 모델로 갈수록 이 값이 동시 처리 가능한 요청 수를 결정한다.</p>
+<p><strong>vLLM 기본 옵션이 뭘 건드리는지</strong></p>
+<table>
+<thead>
+<tr>
+  <th>옵션</th>
+  <th>오늘 개념과 연결</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>--gpu-memory-utilization 0.9</code></td>
+  <td>가중치 올리고 남은 메모리가 KV Cache 블록 풀이 됨</td>
+</tr>
+<tr>
+  <td><code>--max-model-len</code></td>
+  <td>요청 하나의 최대 KV 길이, 줄이면 동시 요청 여유가 생김</td>
+</tr>
+<tr>
+  <td><code>--max-num-seqs</code></td>
+  <td>Continuous Batching의 동시 시퀀스 상한</td>
+</tr>
+<tr>
+  <td><code>--max-num-batched-tokens</code></td>
+  <td>한 스텝에 처리할 토큰 예산 (Prefill 덩어리 크기)</td>
+</tr>
+<tr>
+  <td><code>--tensor-parallel-size</code></td>
+  <td>모델을 GPU 여러 장에 쪼갬. 노드당 GPU 수 이하로 (1-2)</td>
+</tr>
+<tr>
+  <td><code>--pipeline-parallel-size</code></td>
+  <td>노드를 넘을 때 레이어 묶음 단위로 나눔 (4회)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>오토스케일링 관점</strong> : 레플리카 1개가 동시에 몇 요청을 소화하는지(concurrency)를 알아야 HPA 기준을 잡을 수 있음. 모든 레플리카가 최대 동시성에 붙으면 늘리고, 배치가 계속 절반만 차면 줄임. GPU 사용률만 보고 스케일링하면 Decode 구간에서 판단이 틀어짐.</p>
+<h3 id="s13">B300 기준 KV Cache 튜닝 — 왜 필요하고 어떻게 하나</h3>
+<p><strong>B300 한 장 스펙 (NVIDIA 공개 기준)</strong> : HBM3e 288GB, 메모리 대역폭 8TB/s, NVLink 1.8TB/s, FP8·NVFP4 지원. B200 대비 메모리 용량은 1.5배(192 → 288GB)인데 대역폭은 8TB/s로 같다는 게 핵심임.</p>
+<p><strong>왜 튜닝이 필요한가</strong></p>
+<ol>
+<li><strong>KV Cache 자리가 매우 큼</strong> : 288GB라 가중치를 올리고도 남는 메모리가 많음. 그런데 vLLM 설정(동시 시퀀스 상한, 최대 길이 등)이 이 자리를 다 쓰게 잡혀 있다는 보장이 없음 → 메모리는 남는데 요청은 줄 서 있는 상황이 생김</li>
+<li><strong>용량은 늘었는데 읽는 속도는 그대로</strong> : Decode는 매 스텝 가중치 + KV Cache를 HBM에서 읽는 시간이 대부분임. 용량만 커지고 대역폭은 B200과 같아서, 요청을 많이 묶어(배칭) 한 번 읽은 가중치를 여러 요청이 나눠 써야 본전을 뽑음</li>
+<li><strong>긴 컨텍스트의 함정</strong> : KV 자리가 크다고 max-model-len 을 128K로 두면, 긴 요청 몇 개가 KV를 다 차지하고 매 스텝 읽을 KV도 늘어 ITL이 느려짐</li>
+<li><strong>FP8·NVFP4를 쓸 수 있음</strong> : 가중치와 KV Cache를 8비트 이하로 줄이면 같은 288GB에 담는 토큰 수가 2배 이상, 읽는 바이트는 절반 이하가 됨</li>
+<li><strong>한 장에 들어가는 모델이 많아짐</strong> : 70B급도 FP8이면 B300 한 장에 올라감 → TP=8로 쪼개는 것보다 TP=1 replica 8개가 통신이 없어 유리할 수 있음 (1-2와 연결)</li>
+</ol>
+<p><strong>계산 예시 — Llama-3.1-70B를 B300 한 장에</strong> (오버헤드 제외 이론값)</p>
+<ul>
+<li>토큰 1개당 KV : 2 × 80레이어 × 8 KV헤드 × 128 × 2바이트 = 약 320KB (bf16)</li>
+<li>쓸 수 있는 메모리 : 288GB × 0.9 = 약 259GB</li>
+</ul>
+<table>
+<thead>
+<tr>
+  <th>구성</th>
+  <th>가중치</th>
+  <th>KV 자리</th>
+  <th>담을 수 있는 토큰</th>
+  <th>8K 요청 동시 수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>가중치 bf16 + KV bf16</td>
+  <td>약 141GB</td>
+  <td>약 118GB</td>
+  <td>약 36만</td>
+  <td>약 44개</td>
+</tr>
+<tr>
+  <td>가중치 FP8 + KV bf16</td>
+  <td>약 71GB</td>
+  <td>약 188GB</td>
+  <td>약 57만</td>
+  <td>약 70개</td>
+</tr>
+<tr>
+  <td>가중치 FP8 + KV FP8</td>
+  <td>약 71GB</td>
+  <td>약 188GB</td>
+  <td>약 115만</td>
+  <td>약 140개</td>
+</tr>
+</tbody>
+</table>
+<p>Decode 속도 감 : bf16 가중치 141GB를 8TB/s로 한 번 읽는 데 약 17.6ms → 요청 1개면 초당 약 57토큰이 상한. 같은 17.6ms 안에 요청 64개를 같이 처리하면 처리량이 거의 64배가 됨 (연산 한계에 닿기 전까지). 그래서 B300에선 <strong>&quot;동시 요청을 얼마나 많이 KV에 태우느냐&quot;</strong> 가 처리량을 결정한다.</p>
+<p><strong>튜닝 방법 — 순서대로, 한 번에 하나씩</strong></p>
+<table>
+<thead>
+<tr>
+  <th>단계</th>
+  <th>옵션</th>
+  <th>B300 출발점</th>
+  <th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>① 현재 상태 확인</td>
+  <td>기동 로그</td>
+  <td><code>GPU KV cache size: N tokens</code>, <code>Maximum concurrency</code> 줄</td>
+  <td>KV에 몇 토큰·몇 요청이 들어가는지 먼저 앎</td>
+</tr>
+<tr>
+  <td>② 최대 길이</td>
+  <td><code>--max-model-len</code></td>
+  <td>실제 트래픽 p99 길이 (예: 8K~32K)</td>
+  <td>긴 요청 소수가 KV를 독점하지 않게</td>
+</tr>
+<tr>
+  <td>③ KV 압축</td>
+  <td><code>--kv-cache-dtype fp8</code></td>
+  <td>켬</td>
+  <td>같은 메모리에 토큰 2배, 읽기 절반. 품질은 평가로 확인</td>
+</tr>
+<tr>
+  <td>④ 가중치 압축</td>
+  <td>FP8 / NVFP4 모델</td>
+  <td>FP8부터</td>
+  <td>가중치 읽기 시간 절반, KV 자리 확보 (3회)</td>
+</tr>
+<tr>
+  <td>⑤ 메모리 비율</td>
+  <td><code>--gpu-memory-utilization</code></td>
+  <td>0.90~0.95</td>
+  <td>288GB의 5%도 14GB라 조금만 올려도 KV가 크게 늘어남</td>
+</tr>
+<tr>
+  <td>⑥ 동시 요청 상한</td>
+  <td><code>--max-num-seqs</code></td>
+  <td>①의 동시 수에 맞춰 올림 (예: 256 → 512)</td>
+  <td>KV 자리가 남는데 상한이 막지 않게</td>
+</tr>
+<tr>
+  <td>⑦ 스텝당 토큰 예산</td>
+  <td><code>--max-num-batched-tokens</code></td>
+  <td>8K~32K 사이</td>
+  <td>크면 Prefill 빨라져 TTFT↓ 대신 Decode가 밀려 ITL↑</td>
+</tr>
+<tr>
+  <td>⑧ 앞부분 재사용</td>
+  <td><code>--enable-prefix-caching</code></td>
+  <td>켬 (V1 엔진은 기본값 확인)</td>
+  <td>같은 시스템 프롬프트·멀티턴이면 Prefill 절약</td>
+</tr>
+<tr>
+  <td>⑨ GPU 분할</td>
+  <td><code>--tensor-parallel-size</code></td>
+  <td>들어가는 최소값, 나머지는 replica</td>
+  <td>TP가 크면 통신 늘고 KV 헤드가 복제됨</td>
+</tr>
+</tbody>
+</table>
+<p><strong>강의 참고 사례</strong> (CH2 멤버 발표, B200에서 gpt-oss-120b 실설정) : TP 4, <code>--block-size 128</code>, <code>--max-model-len 131072</code>, <code>--max-num-batched-tokens 32768</code>, <code>--max-num-seqs 512</code>, <code>--gpu-memory-utilization 0.9</code>, <code>--kv-cache-dtype fp8</code>, <code>--enable-prefix-caching</code>. B300은 메모리가 1.5배라 같은 모델이면 TP를 줄이거나 동시 요청을 더 올릴 여지가 있음.</p>
+<p><strong>측정할 지표</strong> : <code>vllm:kv_cache_usage_perc</code>(KV 사용률), <code>vllm:num_requests_waiting</code>(대기열), preemption 횟수(KV가 꽉 차서 요청을 쫓아낸 횟수), TTFT·ITL. KV 사용률은 낮은데 대기열이 쌓이면 ⑥이 막고 있는 것, preemption이 잦으면 ②·③으로 KV 여유를 늘려야 함. 바꿀 때마다 <code>vllm bench serve</code> 로 같은 시나리오를 다시 돌려 비교함 (5회).</p>
+<p><strong>우리 환경 토론 정리 (1-2, 1-3에서 나온 것)</strong></p>
+<ul>
+<li>B300 노드 간 실제 링크 속도와 TP 배치 원칙 (노드 안 TP, 노드 간 replica)</li>
+<li>GPU 조각화 방지 : Bin Packing 스케줄링, 대형/소형 모델 노드 분리</li>
+<li>우리가 띄울 LLM 서비스는 입력이 긴가 출력이 긴가 → TTFT와 ITL 중 어느 SLO를 먼저 잡을지</li>
+<li>폐쇄망에서 모델 가중치 위치 (MinIO/S3, NAS, 이미지 포함) → 로딩 시간과 startupProbe</li>
+<li>멀티테넌트 환경에서 AI Gateway + 리소스 그룹 구조</li>
+</ul>
+<h2 id="s14">4. 실무 트러블슈팅</h2>
+
+<details class="tg"><summary>🔧 대형 모델 Pod가 Ready 전에 계속 재시작됨</summary><div class="tb"><ul>
+<li><strong>증상</strong> : gpt-oss-120b 같은 큰 모델을 TP=4로 띄우면 컨테이너는 뜨는데 Ready가 안 되고 재시작 루프에 빠짐</li>
+<li><strong>원인</strong> : 가중치를 스토리지 → CPU → GPU 4장으로 나눠 올리고, GPU 간 통신 초기화, CUDA Graph 캡처까지 끝나야 서빙 가능함. 기본 startupProbe가 그 시간을 못 기다림 (1-1의 &quot;모델 = 실행 가능한 소프트웨어&quot;, 1-6의 CUDA Graph)</li>
+<li><strong>확인</strong> : <code>kubectl describe pod</code> 의 probe 실패 이벤트, vLLM 로그가 <code>Loading weights</code> 나 <code>Capturing CUDA graphs</code> 에서 끊기는지</li>
+<li><strong>조치</strong> : <code>startupProbe</code> 에 <code>periodSeconds: 30</code>, <code>failureThreshold: 60</code> 처럼 최대 30분까지 허용. liveness는 startup 통과 후에만 보게 둠</li>
+<li><strong>교훈</strong> : LLM Pod의 기동 시간은 분 단위다. probe는 웹 서비스 기본값을 그대로 쓰면 안 됨</li>
+</ul>
+</div></details>
+
+<details class="tg"><summary>🔧 GPU가 16장 중 10장 비어 있는데 8장짜리 모델 Pod가 Pending</summary><div class="tb"><ul>
+<li><strong>증상</strong> : B300 2대(16장)에서 <code>nvidia.com/gpu: 8</code> Pod가 <code>Insufficient nvidia.com/gpu</code> 로 Pending. 전체 여유는 10장임</li>
+<li><strong>원인</strong> : 1~2장짜리 작은 Pod들이 기본 스케줄러 정책대로 두 노드에 골고루 흩어져서 노드1 여유 5장, 노드2 여유 5장이 됨. Pod는 노드를 넘을 수 없으니 8장이 한 노드에 모이지 않으면 못 뜸 (1-2 GPU 배치)</li>
+<li><strong>확인</strong> : <code>kubectl describe node</code> 의 Allocated resources에서 노드별 <code>nvidia.com/gpu</code> 사용량, Pending Pod 이벤트</li>
+<li><strong>조치</strong> : 스케줄러 <code>NodeResourcesFit</code> 를 <code>MostAllocated</code>(bin packing)로 바꿔 한 노드부터 채우게 함. 대형 모델 전용 노드를 라벨·taint로 분리. 이미 흩어졌으면 작은 Pod를 재배치</li>
+<li><strong>교훈</strong> : GPU는 &quot;총량&quot;이 아니라 &quot;한 노드에 연속으로 남은 장수&quot;로 봐야 한다</li>
+</ul>
+</div></details>
+
+<details class="tg"><summary>🔧 vLLM 기동 시 KV Cache 메모리 부족으로 실패하거나 동시 처리량이 안 나옴</summary><div class="tb"><ul>
+<li><strong>증상</strong> : <code>No available memory for the cache blocks</code> 류 에러로 기동 실패, 또는 떠 있어도 동시 요청 몇 개에서 대기열이 쌓임</li>
+<li><strong>원인</strong> : 가중치를 올리고 남은 메모리가 KV Cache 블록 풀임. <code>max-model-len</code> 을 모델 최대치(예: 32K~128K)로 두면 요청 1개가 차지할 수 있는 블록이 커져서 동시 수용량이 확 줄어듦 (1-5 KV Cache, 3. 실무에서 확인의 계산식)</li>
+<li><strong>확인</strong> : 기동 로그의 KV cache 크기 / 블록 수 줄, <code>/metrics</code> 의 <code>vllm:kv_cache_usage_perc</code>(버전에 따라 <code>gpu_cache_usage_perc</code>)와 대기 요청 수</li>
+<li><strong>조치</strong> : 실제 트래픽에 맞게 <code>--max-model-len</code> 축소, <code>--gpu-memory-utilization</code> 조정, 그래도 부족하면 KV Cache FP8(3회)이나 TP 확장(4회) 검토</li>
+<li><strong>교훈</strong> : LLM 서빙 용량은 GPU 개수보다 &quot;KV Cache에 몇 토큰을 담을 수 있나&quot;로 계산한다</li>
+</ul>
+</div></details>
+<h2 id="s15">용어 미니 사전</h2>
+
+<table class="dict"><colgroup><col style="width:22%"><col></colgroup><thead><tr><th>용어</th><th>한 줄 정의</th></tr></thead><tbody><tr><td>토큰</td><td>모델이 처리하는 텍스트 조각. 단어보다 작을 수 있음</td></tr><tr><td>임베딩</td><td>토큰 ID를 의미가 담긴 숫자 벡터로 바꾼 것</td></tr><tr><td>가중치</td><td>입력에 곱해지는 중요도 숫자. 학습으로 정해지고 서빙 때는 고정됨</td></tr><tr><td>파라미터</td><td>학습으로 정해지는 숫자 전부 (가중치 + 편향 + 임베딩 표). &quot;7B&quot; = 70억 개</td></tr><tr><td>하이퍼파라미터</td><td>사람이 정하는 설정값 (레이어 수, 학습률, temperature)</td></tr><tr><td>텐서</td><td>숫자를 여러 차원으로 담은 상자. 0차원 숫자, 1차원 목록, 2차원 표, 3차원 표 묶음</td></tr><tr><td>편향(bias)</td><td>가중합에 더해지는 보정값. 역치를 옮기는 역할</td></tr><tr><td>역전파</td><td>출력 오차를 뒤에서부터 거꼸로 흘려 가중치를 고치는 학습 방법</td></tr><tr><td>SIMT / warp</td><td>GPU가 스레드를 묶음(warp)으로 나눠 같은 명령을 동시에 실행하는 방식</td></tr><tr><td>Tensor Core</td><td>GPU 안의 행렬곱 전용 연산 유닛</td></tr><tr><td>logit</td><td>softmax 전의 날 점수</td></tr><tr><td>temperature / top-p</td><td>샘플링 다양성 조절값. 낮을수록 정답 위주, 높을수록 다양함</td></tr><tr><td>hidden state</td><td>블록을 통과하며 문맥이 반영된 토큰 벡터</td></tr><tr><td>인코더</td><td>입력 전체를 양방향으로 읽고 의미 벡터로 요약하는 부분 (BERT, 임베딩 모델)</td></tr><tr><td>디코더</td><td>앞 토큰만 보고 다음 토큰을 생성하는 부분 (GPT, Llama, Qwen)</td></tr><tr><td>GQA</td><td>Query 헤드 여러 개가 K/V 헤드 하나를 공유해 KV Cache를 줄이는 구조</td></tr><tr><td>TTFT</td><td>Time To First Token. 요청 후 첫 토큰까지 걸린 시간</td></tr><tr><td>ITL / TPOT</td><td>토큰과 토큰 사이 간격</td></tr><tr><td>Throughput</td><td>단위 시간당 처리량 (tokens/s, requests/s)</td></tr><tr><td>HBM</td><td>GPU에 붙은 고대역폭 메모리. 가중치와 KV Cache가 여기 있음</td></tr><tr><td>NVLink / NVSwitch</td><td>노드 안 GPU끼리 직접 잇는 전용 고속 링크와 스위치</td></tr><tr><td>TP (Tensor Parallelism)</td><td>레이어 안의 행렬을 GPU 여러 장에 쪼개 계산. 레이어마다 통신 발생</td></tr><tr><td>PP (Pipeline Parallelism)</td><td>레이어 묶음을 GPU/노드별로 나눔. 통신량이 TP보다 적음</td></tr><tr><td>Bin Packing</td><td>자원을 빈틈없이 한 곳부터 채우는 스케줄링 전략</td></tr><tr><td>AI Gateway</td><td>LLM 요청 앞단에서 라우팅·토큰 제한·failover·관측을 맡는 계층</td></tr><tr><td>CUDA Graph</td><td>GPU 커널 실행 순서를 미리 녹화해 두고 재생하는 기법</td></tr><tr><td>OpenAI 호환 API</td><td><code>/v1/chat/completions</code> 형식. 클라이언트 코드 그대로 엔진만 교체 가능</td></tr><tr><td>safetensors</td><td>pickle 없이 텐서만 담는 안전한 가중치 포맷</td></tr></tbody></table>
+<h2 id="s16">한 장 요약</h2>
+<p>모델 서빙은 비싼 GPU를 얼마나 꽉 채워 쓰느냐의 문제라서 시스템 엔지니어의 영역이고, 그 효율은 GPU를 어디에 어떻게 배치하느냐(노드 안 NVLink 1.8TB/s vs 노드 밖 네트워크)와 LLM이 어떻게 동작하느냐에서 갈림. 모델 수가 늘면 단일 모델에서 멀티 모델, AI Gateway를 거쳐 결국 모델 서빙 플랫폼이 필요해짐. LLM의 핵심인 트랜스포머는 토큰을 하나씩 만들어 다시 입력에 붙이는 자기회귀 구조라서, 이전 토큰의 K·V를 KV Cache에 저장해 재사용하는데 그 순간 병목이 연산에서 메모리로 옮겨감. 그래서 요청은 연산 바운드 Prefill(TTFT)과 메모리 바운드 Decode(ITL)로 나뉘고, 가장 많이 쓰는 엔진 vLLM은 PagedAttention과 Continuous Batching으로 같은 GPU에서 훨씬 많은 요청을 처리한다.</p>
+
+<div class="callout" style="background:#FBEDE6"><div class="ci">🔑</div><div class="cb"><p><strong>한 문장</strong> : LLM 서빙 성능은 &quot;GPU를 노드 안에 잘 몰아 배치하고, KV Cache를 아껴서 한 GPU에 얼마나 많은 요청을 태우느냐&quot;의 문제다.</p>
+</div></div>
+<h2 id="s17">5. 개인 테스트</h2>
+
+<details class="tg"><summary>Q0. &quot;가중치는 키와 몸무게의 합 앞에 곱하는 숫자&quot;라는 설명은 맞나?</summary><div class="tb"><p>반만 맞음. 합에 하나를 곱하는 게 아니라 키에 w1, 몸무게에 w2를 각각 곱한 뒤 더함(가중합). 그래야 &quot;키가 더 중요하다&quot; 같은 입력별 중요도를 표현할 수 있음.</p>
+</div></details>
+
+<details class="tg"><summary>Q1. 모델 서빙이 시스템 엔지니어 영역인 이유를 한 줄로?</summary><div class="tb"><p>서빙의 목표가 정확도가 아니라 지연시간·처리량·비용·안정성이고, 그걸 결정하는 게 GPU 배치·스케줄링·메모리 관리 같은 인프라 운용이기 때문임.</p>
+</div></details>
+
+<details class="tg"><summary>Q2. B300 노드 안 GPU 간 1.8TB/s, 노드 간 100Gb/s라면 몇 배 차이인가?</summary><div class="tb"><p>100Gb/s = 12.5GB/s. 1,800 ÷ 12.5 = 약 144배. bit와 Byte 단위를 맞춰야 함.</p>
+</div></details>
+
+<details class="tg"><summary>Q3. 출력 100토큰짜리 응답을 만들 때 모델 forward는 대략 몇 번 일어나나?</summary><div class="tb"><p>Prefill 1번 + Decode 약 99번. 첫 토큰은 Prefill이 만들고, 나머지는 토큰마다 Decode 1번씩임.</p>
+</div></details>
+
+<details class="tg"><summary>Q4. KV Cache가 Q는 저장하지 않고 K, V만 저장하는 이유는?</summary><div class="tb"><p>새 토큰을 만들 땐 마지막 위치의 Query 하나만 필요하고, 이전 토큰의 Query는 다시 쓰지 않음. 반면 K, V는 새 Query가 이전 모든 토큰과 내적·가중합해야 해서 전체가 필요함.</p>
+</div></details>
+
+<details class="tg"><summary>Q5. Decode 중 GPU 사용률이 40%인데 처리량이 안 오른다. 왜 GPU를 더 쓰지 못하나?</summary><div class="tb"><p>Decode는 메모리 대역폭 바운드라서 연산 유닛이 남아도 HBM에서 가중치와 KV를 읽어오는 속도가 상한임. 배치를 키워 가중치 한 번 읽을 때 여러 요청을 처리하게 해야 효율이 오름.</p>
+</div></details>
+
+<details class="tg"><summary>Q6. 스트리밍을 켜면 GPU 비용도 줄어드나?</summary><div class="tb"><p>안 줄어듦. 사용자가 첫 토큰을 빨리 보니 체감 지연만 줄고, Decode 총 연산은 같음. 중간 취소(abort)를 해야 실제 자원이 절약됨.</p>
+</div></details>
+<h2 id="s18">✅ 개념 이해 체크리스트</h2>
+<ul>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>모델 서빙이 시스템 엔지니어 영역인 이유를 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>서빙 효율 → LLM 이해 → 트랜스포머 → vLLM으로 이어지는 흐름을 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>HF Transformers / TGI / vLLM / SGLang / TensorRT-LLM / llama.cpp의 차이를 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>노드 안(NVLink)과 노드 밖(NIC) 대역폭 차이와 단위(Gb/s vs GB/s)를 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>TP 그룹을 노드 안에 두어야 하는 이유와 Bin Packing의 필요성을 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>단일 / 멀티 모델 서빙의 장단점을 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>AI Gateway(LiteLLM, Envoy AI Gateway)가 하는 일과 모델 서빙 플랫폼이 필요한 이유를 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>가중치가 무엇이고 학습과 서빙에서 각각 어떻게 다뤄지는지 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>CPU와 GPU의 차이와 딥러닝이 GPU에 맞는 이유를 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>토큰 · 임베딩 · 텐서 · 파라미터를 각각 예시 하나씩 들어 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>파라미터와 가중치, 하이퍼파라미터의 차이를 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>&quot;트랜스폼&quot;이 단어→숫자 변환 뒤에 무엇을 더 하는지 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>자기회귀 생성을 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>인코더와 디코더의 차이를 &quot;안녕하세요&quot; 예시로 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>토큰화 → 임베딩 → Attention → FFN → LM Head 흐름을 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>Q, K, V가 각각 무슨 역할인지 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>GQA가 KV Cache를 줄이는 이유를 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>KV Cache가 무엇을 저장하고 어떤 계산을 없애는지 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>Prefill과 Decode의 병목 차이와 각각이 좌우하는 지표(TTFT, ITL)를 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>PagedAttention이 해결한 내부/외부 단편화를 한 문장으로 설명할 수 있다</li>
+<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled/>Static / Dynamic / Continuous Batching의 차이를 한 문장으로 설명할 수 있다</li>
+</ul>
+<h2 id="s19">📝 확인 문제</h2>
+<p><strong>객관식</strong></p>
+<p>1. KV Cache를 사용할 때 Decode 한 스텝의 Attention 계산 복잡도로 맞는 것은? (L = 시퀀스 길이, D = 차원)</p>
+<ul>
+<li>a) O(L²·D)</li>
+<li>b) O(L·D)</li>
+<li>c) O(D²)</li>
+<li>d) O(1)</li>
+</ul>
+<p>2. Prefill 단계에 대한 설명으로 틀린 것은?</p>
+<ul>
+<li>a) 프롬프트 전체 토큰을 병렬로 처리한다</li>
+<li>b) 주로 연산 바운드다</li>
+<li>c) ITL을 주로 결정한다</li>
+<li>d) KV Cache를 처음 채운다</li>
+</ul>
+<p>3. vLLM PagedAttention이 직접 해결한 문제는?</p>
+<ul>
+<li>a) Attention의 O(L²) 연산량</li>
+<li>b) KV Cache 메모리의 내부·외부 단편화</li>
+<li>c) 토크나이저 속도</li>
+<li>d) 멀티 노드 통신 지연</li>
+</ul>
+<p>4. Qwen2.5-0.5B의 <code>num_attention_heads: 14</code>, <code>num_key_value_heads: 2</code> 가 의미하는 것은?</p>
+<ul>
+<li>a) MHA 구조다</li>
+<li>b) MQA 구조다</li>
+<li>c) GQA 구조로 Query 헤드 7개가 K/V 헤드 1개를 공유한다</li>
+<li>d) KV Cache를 쓰지 않는다</li>
+</ul>
+<p>5. B300 2대(노드당 8장)에 TP=8 모델을 띄울 때 가장 바람직한 배치는?</p>
+<ul>
+<li>a) 노드마다 4장씩 나눠 TP 그룹을 구성한다</li>
+<li>b) TP 그룹 8장을 한 노드에 모두 둔다</li>
+<li>c) GPU 사용률이 낮은 노드부터 1장씩 번갈아 배치한다</li>
+<li>d) 노드 간 100G 링크로 TP 통신을 하도록 강제한다</li>
+</ul>
+<p>6. 여러 LLM을 OpenAI 호환 API 하나로 묶고 토큰 제한·failover·라우팅을 맡는 계층은?</p>
+<ul>
+<li>a) Device Plugin</li>
+<li>b) AI Gateway</li>
+<li>c) CUDA Graph</li>
+<li>d) Tokenizer</li>
+</ul>
+<p><strong>주관식</strong></p>
+<p>7. &quot;KV Cache는 계산 병목을 메모리 병목으로 옮긴다&quot;는 말을 Prefill / Decode와 연결해 설명하라.</p>
+<p>8. 500쪽 PDF 요약 서비스와 고객 상담 챗봇이 있다. 각각 어떤 지표(TTFT / ITL)를 우선 관리해야 하고 이유는 무엇인지 쓰라.</p>
+<p>9. B300 2대 환경에서 GPU가 남는데 대형 모델 Pod가 Pending인 이유와 스케줄링 대응 2가지를 쓰라.</p>
+<p>10. 단일 모델 서비스에서 출발해 모델 서빙 플랫폼이 필요해지는 과정을 단계별로 쓰라.</p>
+<h2 id="s20">🔑 정답 및 해설</h2>
+
+<p class="spoiler">1 — b. 새 토큰 1개의 Query만 캐시된 L개의 Key와 내적하므로 O(L·D)임. a는 캐시가 없을 때.</p>
+
+<p class="spoiler">2 — c. ITL은 Decode가 결정함. Prefill은 TTFT를 결정함.</p>
+
+<p class="spoiler">3 — b. 연속 메모리 예약을 고정 크기 블록 + 블록 테이블로 바꿔 단편화를 없앰. O(L²) 연산은 FlashAttention 등 커널 쪽 주제임.</p>
+
+<p class="spoiler">4 — c. 14 ÷ 2 = 7. KV Cache가 MHA 대비 약 1/7.</p>
+
+<p class="spoiler">5 — b. TP는 레이어마다 all-reduce가 일어나서 NVLink 안에서 끝내야 함. a·d는 노드 간 링크가 병목, c는 흩뿌림으로 조각화를 키움.</p>
+
+<p class="spoiler">6 — b. LiteLLM, Envoy AI Gateway가 대표적임.</p>
+
+<p class="spoiler">7 — 캐시가 없으면 Decode마다 전체 시퀀스를 재계산해 연산이 병목. 캐시를 쓰면 연산은 새 토큰 1개분으로 줄지만, 매 스텝 HBM에서 가중치와 늘어나는 KV를 읽어야 해서 Decode는 메모리 대역폭 바운드가 됨. Prefill은 여전히 프롬프트 전체를 병렬 계산하므로 연산 바운드로 남음.</p>
+
+<p class="spoiler">8 — PDF 요약은 입력이 매우 길어 Prefill이 무거움 → TTFT 우선. 챗봇은 입력이 짧고 응답을 길게 읽어 내려가므로 Decode가 길어짐 → ITL 우선, TTFT도 체감상 중요함.</p>
+
+<p class="spoiler">9 — 작은 GPU Pod들이 두 노드에 흩어져 어느 노드에도 연속 8장이 안 남았기 때문(Pod는 노드를 넘지 못함). 대응: NodeResourcesFit MostAllocated로 bin packing, 대형/소형 모델 노드를 라벨·taint로 분리, 흩어진 작은 Pod 재배치.</p>
+
+<p class="spoiler">10 — 단일 모델 서비스(성능·격리 최고) → 모델 수가 늘어 비용 폭증 → 멀티 모델 서비스로 GPU 공유 → 라우팅(모델이 올라간 컨테이너 찾기)·모델별 스케일링 문제 → AI Gateway(route map + replica, 토큰 제한, failover) → 다단계 워크플로·리소스 그룹·인증·관측까지 묶은 모델 서빙 플랫폼.</p>
+
+<div class="callout" style="background:#F1EFEC"><div class="ci">📎</div><div class="cb"><p>다이어그램 9개는 Archify(Coastal 테마)로 그린 동적 그림임. 원본 HTML과 정의 파일은 devopser 레포 <code>mlpe-study-diagrams</code> 브랜치 <code>llmso-team-study/diagrams/</code> 에 있음. 크게 보려면 페이지 &quot;전체 너비&quot;를 켜면 됨.</p>
+</div></div>
+
+<div class="callout" style="background:#F1EFEC"><div class="ci">⏭️</div><div class="cb"><p><strong>2회 사전 시청</strong> : <code>llmso-2w-1</code> (57분, CH3), <code>llmso-2w-2</code> (48분, CH4). 주제는 &quot;서빙 시스템은 어떻게 짓나&quot;.</p>
+</div></div>
+
+</main></div></body></html>
