@@ -4,6 +4,7 @@
 
 | 폴더 | 내용 |
 |---|---|
+| [day-n-checklist](./day-n-checklist) | RHEL 베어메탈 K8s · GPU · AIStor DAY별(Day 0~3) 점검 체크리스트 엑셀, AIStor · K8s · NVIDIA 공식 설정 가이드 대조 검토 결과 |
 | [node-drain](./node-drain) | 노드 drain 무중단 가이드 (OpenEBS · Fluent Bit · OpenSearch · StarRocks · Airflow), 서비스별 노드 중단 시 동작, 1대 · 다중 노드 배치 판단, PDB 예시, Archify 다이어그램 5종 |
 
 ### node-drain
