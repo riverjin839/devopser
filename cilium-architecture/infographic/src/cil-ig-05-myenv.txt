@@ -1,0 +1,48 @@
+infographic hierarchy-structure
+data
+  title 우리 클러스터 운영 점검 지점
+  items
+    - label userspace
+      children
+        - label 배포
+          children
+            - label Nexus 이미지 미러
+            - label ArgoCD · Helm
+        - label 제어
+          children
+            - label agent 300+ 노드
+            - label operator
+        - label 점검
+          children
+            - label cilium-dbg status
+            - label Hubble drop
+    - label kernelspace
+      children
+        - label 커널 기능
+          children
+            - label 5.10+
+            - label tcx 6.6+
+            - label netkit 6.8+
+        - label map 한도
+          children
+            - label CT 512k
+            - label Policy 16k
+            - label 동적 비율
+        - label 부착
+          children
+            - label bond0
+            - label veth
+design
+  structure
+    type hierarchy-structure
+    pillColumns 1
+    labelFontSize 22
+    groupTitleFontSize 19
+    pillFontSize 17
+    pillPaddingY 8
+    groupGap 14
+theme
+  palette #FFB343 #DB9A39 #B37E2E #614419
+  base
+    text
+      font-family Pretendard, Noto Sans KR, sans-serif

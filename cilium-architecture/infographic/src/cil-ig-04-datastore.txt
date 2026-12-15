@@ -1,0 +1,42 @@
+infographic hierarchy-structure
+data
+  title 노드 간 상태 전파 - CRD 기본, etcd 선택
+  items
+    - label userspace
+      children
+        - label 1 노드 A
+          children
+            - label agent A
+            - label identity 할당
+        - label 2 저장소
+          children
+            - label K8s API · CRD
+            - label etcd (선택)
+        - label 3 노드 B
+          children
+            - label agent B
+            - label 변경 watch
+    - label kernelspace
+      children
+        - label 노드 A map
+          children
+            - label endpoint
+            - label 정책
+        - label 4 노드 B map
+          children
+            - label ipcache 갱신
+            - label 정책
+design
+  structure
+    type hierarchy-structure
+    pillColumns 1
+    labelFontSize 22
+    groupTitleFontSize 19
+    pillFontSize 17
+    pillPaddingY 8
+    groupGap 14
+theme
+  palette #FFB343 #DB9A39 #B37E2E #614419
+  base
+    text
+      font-family Pretendard, Noto Sans KR, sans-serif
