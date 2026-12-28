@@ -18,4 +18,4 @@ DevOps / 플랫폼 운영 문서 모음.
 | [llmops](./llmops) | LLM 서빙 최적화 스터디 주차별 정리 문서 (그림·다이어그램 중심) — 1주차: 모델 서빙 개요·Transformer, 2주차: 서빙 시스템 설계·베스트 프랙티스, 3주차: 병목 분석·필수 최적화 기법 |
 | [cilium-lb-troubleshooting](./cilium-lb-troubleshooting) | Cilium 1.18 LB IP 간헐 장애(ETP=Cluster · BGP ECMP · rp_filter) 원인 분석과 점검 명령, 트래픽 흐름 인터랙티브 그림 6종 (ECMP·rp_filter, XDP, LB IP→pod, SNAT vs DSR, masquerade, warp→MinIO AIStor) |
 | [architecture/y1-nw-review](./architecture/y1-nw-review) | Y1 네트워크 고도화 검토 요청서 (서버 배치 · Switch · Cilium), 전통 N/W 다이어그램 · Cilium 노드 다이어그램 (draw.io) |
-| [PEP-MANUAL](./PEP-MANUAL) | PEP(Platform Engineering Portal) 사용 안내 — 문서 관리 기능 소개·사용자 매뉴얼(화면 그림 포함) |
+| [PEP-MANUAL](./PEP-MANUAL) | PEP(Platform Engineering Portal) 사용 안내 — 문서 관리 기능 소개·사용자 매뉴얼, 폐쇄망 개발 매뉴얼(화면 그림 포함) |
