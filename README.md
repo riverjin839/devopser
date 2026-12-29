@@ -6,7 +6,6 @@ DevOps / 플랫폼 운영 문서 모음.
 
 | 폴더 | 내용 |
 |---|---|
-| [PEP MANUAL](./PEP%20MANUAL) | PEP(Platform Engineering Portal) 사용자 매뉴얼 — 시작하기, K8S 운영·점검, TCPDUMP(캡처·판정·드롭 추적), 업무·문서 |
 | [mlpe-study](./mlpe-study) | ML Platform Engineering 스터디 동적 다이어그램 (Archify HTML) |
 | [longhorn](./longhorn) | Longhorn 구성 표준 가이드, V2(SPDK)·VM·SAN 이슈 근거 문서(원문 발췌), 노드 트러블슈팅 가이드 (재부팅 후 디바이스명 변경 /dev/sdX 이슈), V2 노드 행 장애 대응·Jenkins 이전·Longhorn 중지 런북 |
 | [starrocks](./starrocks) | K8s Operator 기반 StarRocks(shared-data) 운영자·사용자 매뉴얼, 구성 흐름도 |
@@ -18,4 +17,4 @@ DevOps / 플랫폼 운영 문서 모음.
 | [llmops](./llmops) | LLM 서빙 최적화 스터디 주차별 정리 문서 (그림·다이어그램 중심) — 1주차: 모델 서빙 개요·Transformer, 2주차: 서빙 시스템 설계·베스트 프랙티스, 3주차: 병목 분석·필수 최적화 기법 |
 | [cilium-lb-troubleshooting](./cilium-lb-troubleshooting) | Cilium 1.18 LB IP 간헐 장애(ETP=Cluster · BGP ECMP · rp_filter) 원인 분석과 점검 명령, 트래픽 흐름 인터랙티브 그림 6종 (ECMP·rp_filter, XDP, LB IP→pod, SNAT vs DSR, masquerade, warp→MinIO AIStor) |
 | [architecture/y1-nw-review](./architecture/y1-nw-review) | Y1 네트워크 고도화 검토 요청서 (서버 배치 · Switch · Cilium), 전통 N/W 다이어그램 · Cilium 노드 다이어그램 (draw.io) |
-| [PEP-MANUAL](./PEP-MANUAL) | PEP(Platform Engineering Portal) 사용 안내 — 전체 기능 목록, 클러스터·인스펙터·자동화·업무·관리자 매뉴얼, 문서 관리, 폐쇄망 개발 매뉴얼(화면 그림 포함) |
+| [PEP-MANUAL](./PEP-MANUAL) | PEP(Platform Engineering Portal) 사용 안내 — 전체 기능 목록, 시작하기, K8S 운영·점검, TCPDUMP, 클러스터·인스펙터·자동화·업무·관리자 매뉴얼, 문서 관리, 폐쇄망 개발 매뉴얼(화면 그림 포함) |

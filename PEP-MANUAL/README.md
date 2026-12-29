@@ -5,6 +5,10 @@ PEP(Platform Engineering Portal) 사용 안내 모음.
 | 문서 | 내용 | 읽는 사람 |
 |---|---|---|
 | [전체 기능과 화면 여는 법](./feature-list.md) | 기능 목록, 첫 로그인, 화면 찾기 | **처음이라면 여기부터** |
+| [시작하기](./getting-started.md) | 로그인, 메뉴 찾기, 내 권한 | 모두 |
+| [K8S 운영·점검](./1-K8S-운영-점검.md) | 클러스터 상태, 자원, 장애 분석, 노드 일괄 실행 | 클러스터 운영자 |
+| [TCPDUMP](./2-TCPDUMP.md) | 통신이 끊기는 구간 찾기 | 클러스터 운영자 |
+| [업무·문서](./3-업무-문서.md) | 업무 등록, 주간보고, 시트 | 모두 |
 | [클러스터 화면](./k8s-cluster-guide.md) | 노드, 메트릭과 에이전트 설치, 리소스, 설정, 접근 권한, 콘솔 | 클러스터 운영자 |
 | [인스펙터](./k8s-inspector-guide.md) | 점검 그룹 만들기, 정기 실행, 모범 사례, 업그레이드 영향 | 클러스터 운영자 |
 | [자동화와 자산](./automation-assets-guide.md) | 배치잡, 플레이북, 스크립트, 마이그레이션, 서버·랙 대장 | 클러스터 운영자 |
@@ -14,8 +18,6 @@ PEP(Platform Engineering Portal) 사용 안내 모음.
 | [문서 관리 — 사용자 매뉴얼](./document-management-guide.md) | 화면을 따라 하는 사용 방법 | 문서를 읽고 쓰는 사람 |
 | [폐쇄망 개발 — 개발자 매뉴얼](./airgap-dev-guide.md) | 소스를 복사해 들여와 개발하고, K8S 에 배포하고, 외부 새 버전을 반영하는 방법 | 폐쇄망 안의 개발자 |
 
-로그인, 장애 분석, 노드 일괄 실행, TCPDUMP, 업무 관리·주간보고는 [PEP MANUAL](../PEP%20MANUAL/README.md) 폴더에 있습니다.
-
-> 문서 관리·폐쇄망 개발 편 기준: PEP `devops_management` 저장소의 v2.49.1 다음 작업 브랜치(`claude/beautiful-cray-09wvqt`) 화면.
-> 나머지 편 기준: PEP v2.49.2 화면.
+> 문서 관리 편 기준: PEP `devops_management` main 에 병합된 화면([#1488](https://github.com/riverjin839/devops_management/pull/1488), v2.51.0 다음 릴리스부터).
+> 시작하기·K8S 운영·점검·TCPDUMP·업무·문서 편 기준: PEP v2.49.1. 그 밖의 편 기준: PEP v2.49.2.
 > 그림의 문서·이름·날짜는 모두 **예시 데이터**이며 실제 운영 데이터가 아닙니다.
