@@ -4,10 +4,12 @@
 
 인스펙터가 **보는** 화면이라면, 인젝터는 클러스터를 **바꾸는** 화면입니다. etcd 백업, kubelet 재시작, 워크로드 재시작, 파드 안 명령을 작업으로 등록해 두고 실행합니다.
 
-> 기준: PEP `devops_management` 의 K8S 인젝터 변경([PR #1489](https://github.com/riverjin839/devops_management/pull/1489), 아직 릴리스 전) 화면.
+> 기준: PEP `devops_management` 의 K8S 인젝터 변경([PR #1489](https://github.com/riverjin839/devops_management/pull/1489), 아직 릴리스 전) 화면. `main` v2.54.1 을 합친 상태입니다.
 > 그림의 클러스터·노드·시각·계정은 모두 **예시 데이터**입니다. 실제 K8s 클러스터가 아닌 시험 환경에서 찍었습니다.
 
 **가는 길**: 왼쪽 메뉴 **운영 조작** → **K8S 인젝터** → 왼쪽에서 클러스터 선택
+
+**실행·작업·정기 실행·EXECUTOR** 탭은 화면 폭 1280px 이상이면 맨 위 상단바에, 더 좁으면 제목 옆에 있습니다.
 
 ## 기능 한눈에
 
