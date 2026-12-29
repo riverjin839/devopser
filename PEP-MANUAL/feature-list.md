@@ -60,27 +60,26 @@ PEP 에 어떤 기능이 있고 어디서 여는지 한 장에 모았습니다. 
 
 | 화면 이름 (Ctrl+K) | 하는 일 | 설명 |
 |---|---|---|
-| 배치잡 | 반복 작업 등록과 예약 실행 | [자동화·자산](./automation-assets-guide.md#1-배치잡) |
-| Ansible 플레이북 | 플레이북 등록·실행·이력 | [자동화·자산](./automation-assets-guide.md#2-ansible-플레이북) |
-| 스크립트 라이브러리 | 스크립트 저장, 버전, 시험 실행 | [자동화·자산](./automation-assets-guide.md#3-스크립트-라이브러리) |
-| NS 마이그레이션 | 네임스페이스를 다른 클러스터로 옮기기 | [자동화·자산](./automation-assets-guide.md#4-ns-마이그레이션) |
+| Ansible 플레이북 | 플레이북 등록·실행·이력 | [자동화·자산](./automation-assets-guide.md#1-ansible-플레이북) |
+| 스크립트 라이브러리 | 스크립트 저장, 버전, 시험 실행 | [자동화·자산](./automation-assets-guide.md#2-스크립트-라이브러리) |
+| NS 마이그레이션 | 네임스페이스를 다른 클러스터로 옮기기 | [자동화·자산](./automation-assets-guide.md#3-ns-마이그레이션) |
 | 노드 일괄 실행 | 여러 노드에 같은 명령 | [K8S 운영·점검](./1-K8S-운영-점검.md) |
-| 클러스터 관리 | 클러스터 목록과 네트워크 대역 | [자동화·자산](./automation-assets-guide.md#5-클러스터-관리) |
-| 노드 서버스펙 · DC 인벤토리 | 서버 사양과 랙·스위치 배치 | [자동화·자산](./automation-assets-guide.md#6-서버와-데이터센터) |
-| 공통 서비스 · LAKE 서비스 · NFS 모니터링 | 함께 쓰는 서비스의 설정과 상태 | [자동화·자산](./automation-assets-guide.md#7-함께-쓰는-서비스) |
-| 클러스터 링크 · CIDR 계산기 · mc 클라이언트 | 작은 도구 | [자동화·자산](./automation-assets-guide.md#8-작은-도구) |
+| 클러스터 관리 | 클러스터 목록과 네트워크 대역 | [자동화·자산](./automation-assets-guide.md#4-클러스터-관리) |
+| 노드 서버스펙 · DC 인벤토리 | 서버 사양과 랙·스위치 배치 | [자동화·자산](./automation-assets-guide.md#5-서버와-데이터센터) |
+| 공통 서비스 · LAKE 서비스 · NFS 모니터링 | 함께 쓰는 서비스의 설정과 상태 | [자동화·자산](./automation-assets-guide.md#6-함께-쓰는-서비스) |
+| 클러스터 링크 · CIDR 계산기 · mc 클라이언트 | 작은 도구 | [자동화·자산](./automation-assets-guide.md#7-작은-도구) |
 
 ### 업무와 지식
 
 | 화면 이름 (Ctrl+K) | 하는 일 | 설명 |
 |---|---|---|
 | 업무 관리 · 주간보고 · 시트 | 업무 등록, 보고서, 엑셀 편집 | [업무·문서](./3-업무-문서.md) |
-| 오늘 할 일 · 스프린트 · 멤버별 업무 · WBS | 일정과 진행 상황 보기 | [업무·지식](./work-knowledge-guide.md) |
-| 워크플로 | 절차를 그림으로 정리 | [업무·지식](./work-knowledge-guide.md#5-워크플로) |
-| Jira Excel 가져오기 | Jira 이슈를 업무로 옮기기 | [업무·지식](./work-knowledge-guide.md#6-jira-excel-가져오기) |
+| 멤버별 업무 · WBS | 일정과 진행 상황 보기 | [업무·지식](./work-knowledge-guide.md) |
+| 워크플로 | 절차를 그림으로 정리 | [업무·지식](./work-knowledge-guide.md#3-워크플로) |
+| Jira Excel 가져오기 | Jira 이슈를 업무로 옮기기 | [업무·지식](./work-knowledge-guide.md#4-jira-excel-가져오기) |
 | 문서 관리 | 문서 찾기·쓰기·템플릿 | [문서 관리](./document-management-guide.md) |
-| LLM 위키 · AI 도우미 | 사내 문서를 근거로 묻고 정리 | [업무·지식](./work-knowledge-guide.md#7-ai-도우미) |
-| 차트메이커 | Grafana 에 없는 차트 9종 | [업무·지식](./work-knowledge-guide.md#9-차트메이커) |
+| LLM 위키 · AI 도우미 | 사내 문서를 근거로 묻고 정리 | [업무·지식](./work-knowledge-guide.md#5-ai-도우미) |
+| 차트메이커 | Grafana 에 없는 차트 9종 | [업무·지식](./work-knowledge-guide.md#7-차트메이커) |
 
 ### 관리자
 
