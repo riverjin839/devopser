@@ -7,6 +7,7 @@ PEP(Platform Engineering Portal) 사용 안내 모음.
 | [전체 기능과 화면 여는 법](./feature-list.md) | 기능 목록, 첫 로그인, 화면 찾기 | **처음이라면 여기부터** |
 | [클러스터 화면](./k8s-cluster-guide.md) | 노드, 메트릭과 에이전트 설치, 리소스, 설정, 접근 권한, 콘솔 | 클러스터 운영자 |
 | [인스펙터](./k8s-inspector-guide.md) | 점검 그룹 만들기, 정기 실행, 모범 사례, 업그레이드 영향 | 클러스터 운영자 |
+| [K8S 구축](./cluster-build-guide.md) | Kubespray 로 신규 구축, 노드 추가, 업그레이드, 노드 삭제, 이력 | 클러스터 운영자 |
 | [자동화와 자산](./automation-assets-guide.md) | 배치잡, 플레이북, 스크립트, 마이그레이션, 서버·랙 대장 | 클러스터 운영자 |
 | [업무와 지식](./work-knowledge-guide.md) | 오늘 할 일, 스프린트, WBS, AI 도우미, 위키, 알림 | 모두 |
 | [관리자 설정](./admin-guide.md) | 클러스터 등록, 계정과 권한, AI·MCP, 백업 | 관리자 |
@@ -17,5 +18,6 @@ PEP(Platform Engineering Portal) 사용 안내 모음.
 로그인, 장애 분석, 노드 일괄 실행, TCPDUMP, 업무 관리·주간보고는 [PEP MANUAL](../PEP%20MANUAL/README.md) 폴더에 있습니다.
 
 > 문서 관리·폐쇄망 개발 편 기준: PEP `devops_management` 저장소의 v2.49.1 다음 작업 브랜치(`claude/beautiful-cray-09wvqt`) 화면.
+> K8S 구축 편 기준: `claude/laughing-keller-2r2yg2` 브랜치 화면. 이 브랜치가 반영된 PEP 에서만 메뉴가 보입니다.
 > 나머지 편 기준: PEP v2.49.2 화면.
 > 그림의 문서·이름·날짜는 모두 **예시 데이터**이며 실제 운영 데이터가 아닙니다.

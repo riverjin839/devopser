@@ -47,6 +47,15 @@ PEP 에 어떤 기능이 있고 어디서 여는지 한 장에 모았습니다. 
 | AI 진단 · 장애 분석 | 점검 결과와 로그에서 원인 후보를 찾음 | [인스펙터](./k8s-inspector-guide.md#7-ai-진단) |
 | TCPDUMP | 통신이 끊기는 구간 찾기 | [TCPDUMP](../PEP%20MANUAL/2-TCPDUMP.md) |
 
+### 구축
+
+왼쪽 메뉴 **K8S 구축**에서 엽니다.
+
+| 기능 | 하는 일 | 설명 |
+|---|---|---|
+| 신규 구축 | Kubespray 로 K8S 설치, 구성은 GitLab 브랜치에 저장 | [K8S 구축](./cluster-build-guide.md#2-신규-구축) |
+| 노드 추가 · 업그레이드 · 노드 삭제 | 쓰고 있는 클러스터 작업 | [K8S 구축](./cluster-build-guide.md#4-노드-추가) |
+
 ### 자동화와 자산
 
 | 화면 이름 (Ctrl+K) | 하는 일 | 설명 |
