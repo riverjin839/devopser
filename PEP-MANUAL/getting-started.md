@@ -1,4 +1,6 @@
-# PEP 사용자 매뉴얼
+# PEP 시작하기
+
+[← 목차](./README.md)
 
 PEP(Platform Engineering Portal)를 **화면에서 쓰는 사람**을 위한 설명서입니다. 설치·배포는 다루지 않습니다.
 
