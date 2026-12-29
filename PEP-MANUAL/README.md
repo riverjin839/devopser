@@ -21,5 +21,5 @@ PEP(Platform Engineering Portal) 사용 안내 모음.
 
 > 문서 관리 편 기준: PEP `devops_management` main 에 병합된 화면([#1488](https://github.com/riverjin839/devops_management/pull/1488), v2.51.0 다음 릴리스부터).
 > 시작하기·K8S 운영·점검·TCPDUMP·업무·문서 편 기준: PEP v2.49.1. 그 밖의 편 기준: PEP v2.49.2.
-> K8S 구축 편 기준: PEP `claude/laughing-keller-2r2yg2` 브랜치 화면. 이 브랜치가 반영된 PEP 에서만 메뉴가 보입니다.
+> K8S 구축 편 기준: PEP v2.52.2. 이보다 낮은 버전에는 메뉴가 없습니다.
 > 그림의 문서·이름·날짜는 모두 **예시 데이터**이며 실제 운영 데이터가 아닙니다.
