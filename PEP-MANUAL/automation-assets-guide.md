@@ -75,7 +75,7 @@ Python·Ansible·Shell 스크립트를 버전과 함께 보관합니다.
 
 | 화면 | 하는 일 |
 |---|---|
-| 공통 서비스 | LDAP·Keycloak·Jenkins·ArgoCD·Nexus 의 설정을 읽어 두고 바뀌면 이력에 남깁니다 |
+| 공통 서비스 | LDAP·Keycloak·Jenkins·ArgoCD·Nexus·AIStor 의 설정을 읽어 두고 바뀌면 이력에 남깁니다 |
 | LAKE 서비스 | Airflow·Spark·Trino 같은 데이터 서비스가 살아 있는지 확인합니다 |
 | NFS 모니터링 | Isilon NAS 의 용량과 상태를 봅니다. 클러스터가 쓰는 볼륨이 실제로 있는지도 비교합니다 |
 
