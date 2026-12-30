@@ -22,7 +22,7 @@ PEP(Platform Engineering Portal) 사용 안내 모음.
 
 > 문서 관리 편 기준: PEP `devops_management` main 에 병합된 화면([#1488](https://github.com/riverjin839/devops_management/pull/1488), v2.51.0 다음 릴리스부터).
 > TCPDUMP 편 기준: PEP v2.49.1. 폐쇄망 개발 편 기준: PEP v2.49.2.
-> K8S 인젝터 편 기준: PEP v2.58.0. 이보다 낮은 버전에는 메뉴가 없습니다.
+> K8S 인젝터 편 기준: PEP v2.58.0. 이보다 낮은 버전에는 메뉴가 없습니다. 유지보수 노드 제외는 v2.65.1 부터입니다.
 > K8S 구축 편 기준: PEP v2.62.1. 신규 구축·노드 추가·노드 삭제 그림은 v2.52.2 화면이라 상단바 모양이 조금 다릅니다.
 > 그 밖의 편 기준: PEP v2.62.1.
 > 그림의 문서·이름·날짜는 모두 **예시 데이터**이며 실제 운영 데이터가 아닙니다.
